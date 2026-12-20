@@ -1,0 +1,20 @@
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+*.ipa
+*.apk
+*.zip
+.DS_Store
+.idea/
+*.iml
+# Platformy vytváří scripts/setup_platforms.sh
+/ios/
+/android/
+/macos/
+/windows/
+/linux/
+/web/
+/test/
+pubspec.lock

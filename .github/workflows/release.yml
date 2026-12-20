@@ -1,0 +1,111 @@
+name: Release
+
+# Postaví Monolit pro iOS, Android, macOS a Windows a vydá je jako GitHub Release.
+# Spouští se ručně (Actions > Release > Run workflow) nebo pushnutím tagu v*, např. v1.2.0.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash scripts/setup_platforms.sh
+      - run: flutter build apk --release
+      - run: cp build/app/outputs/flutter-apk/app-release.apk Monolit-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: Monolit-android.apk
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash scripts/setup_platforms.sh
+      - run: flutter build ios --release --no-codesign
+      - name: Zabalit IPA
+        run: |
+          mkdir -p ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app ipa/Payload/
+          (cd ipa && zip -qry ../Monolit-ios.ipa Payload)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: Monolit-ios.ipa
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash scripts/setup_platforms.sh
+      - run: flutter build macos --release
+      - name: Zabalit aplikaci
+        run: |
+          APP=$(ls -d build/macos/Build/Products/Release/*.app | head -1)
+          mkdir -p out && cp -R "$APP" out/Monolit.app
+          ditto -c -k --keepParent out/Monolit.app Monolit-macos.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: Monolit-macos.zip
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash scripts/setup_platforms.sh
+        shell: bash
+      - run: flutter build windows --release
+      - name: Zabalit aplikaci
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath Monolit-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: Monolit-windows.zip
+
+  release:
+    needs: [android, ios, macos, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('build-{0}', github.run_number) }}
+          name: Monolit ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('build {0}', github.run_number) }}
+          files: dist/*
+          body: |
+            **Stažení**
+            * iPhone: `Monolit-ios.ipa` (nainstaluj přes SideStore nebo FlareStore)
+            * Android: `Monolit-android.apk`
+            * Mac: `Monolit-macos.zip` (poprvé otevři pravým tlačítkem a Otevřít)
+            * Windows: `Monolit-windows.zip` (rozbal a spusť monolit.exe)
