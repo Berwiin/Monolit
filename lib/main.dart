@@ -7,6 +7,7 @@ import 'builder.dart';
 import 'data.dart';
 import 'idea_page.dart';
 import 'random_page.dart';
+import 'series_page.dart';
 import 'storage.dart';
 
 class C {
@@ -482,6 +483,16 @@ class _GeneratorPageState extends State<GeneratorPage> {
                       ),
                     ],
                   ),
+                ),
+                IconButton(
+                  tooltip: 'Série ve stejném stylu',
+                  onPressed: () {
+                    final st = cloneState(s)..sceneId = s.sceneId;
+                    Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => SeriesPage(from: st, target: s.target),
+                    ));
+                  },
+                  icon: const Icon(Icons.collections_outlined, color: C.ivory),
                 ),
                 IconButton.filledTonal(
                   onPressed: _shuffle,

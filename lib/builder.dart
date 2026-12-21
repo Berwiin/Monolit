@@ -31,6 +31,7 @@ class PromptState {
   int weird = 0;
   String sref = '';
   String avoid = 'text, watermark, logo, frame';
+  int? seed;
 
   Scene get scene => sceneById(sceneId);
 
@@ -113,6 +114,7 @@ String _midjourney(PromptState s) {
   if (s.chaos > 0) params.add('--c ${s.chaos}');
   if (s.weird > 0) params.add('--w ${s.weird}');
   if (s.sref.trim().isNotEmpty) params.add('--sref ${s.sref.trim()}');
+  if (s.seed != null) params.add('--seed ${s.seed}');
   if (s.avoid.trim().isNotEmpty) params.add('--no ${s.avoid.trim()}');
 
   return _clean('${parts.join(', ')} ${params.join(' ')}');

@@ -37,8 +37,10 @@ Když něco nefunguje, založ [Issue](../../issues/new) a napiš platformu a co 
 
 1. **Nápad:** napíšeš nebo nadiktuješ česky, co chceš. AI nápad rozvede, zeptá se na pár věcí a napíše prompt. Hotový prompt jde upravit větou typu „ať je noc“.
 2. **Náhodný:** úplně náhodný prompt, každá složka z jiné scény. Tlačítka jsou dole, takže stačí mačkat Nový a Kopírovat a do Gemini. S klíčem i Překvapení od AI.
-3. **Připravené:** 18 scén plus Mix, každá složka promptu jde vybrat, přelosovat nebo zamknout.
+3. **Připravené:** 22 scén plus Mix, každá složka promptu jde vybrat, přelosovat nebo zamknout.
 4. **Uložené:** oblíbené a historie.
+
+**Série:** v Náhodném i Připravených vytvoříš 5 až 30 promptů ve stejném stylu (stejný film, světlo, barvy a nálada, jiný motiv), jako když autor dělá jeden karusel. Kopírovat jde každý zvlášť nebo všechny najednou.
 
 AI klíč se nastavuje ikonou vpravo nahoře v záložce Nápad. Gemini klíč je zdarma na aistudio.google.com/apikey, jde použít i Claude. Bez klíče běží Nápad v základním režimu.
 

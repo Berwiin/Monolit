@@ -5,6 +5,7 @@ import 'ai.dart';
 import 'builder.dart';
 import 'data.dart';
 import 'main.dart';
+import 'series_page.dart';
 import 'storage.dart';
 
 class RandomPage extends StatefulWidget {
@@ -236,11 +237,21 @@ class _RandomPageState extends State<RandomPage> {
                   children: [
                     Expanded(
                       child: TextButton.icon(
-                        onPressed: _busy ? null : _rollAndOpen,
-                        icon: const Icon(Icons.bolt, size: 18, color: C.accent),
-                        label: const Text('Nový rovnou do aplikace',
+                        onPressed: _busy
+                            ? null
+                            : () => Navigator.of(context).push(MaterialPageRoute(
+                                  builder: (_) => SeriesPage(from: s, target: s.target),
+                                )),
+                        icon: const Icon(Icons.collections_outlined, size: 18, color: C.accent),
+                        label: const Text('Série 20 v tomto stylu',
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(color: C.ivory, fontSize: 13)),
                       ),
+                    ),
+                    IconButton(
+                      tooltip: 'Nový rovnou do aplikace',
+                      onPressed: _busy ? null : _rollAndOpen,
+                      icon: const Icon(Icons.bolt, size: 20, color: C.accent),
                     ),
                     IconButton(
                       tooltip: 'Kopírovat',

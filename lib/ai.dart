@@ -84,7 +84,7 @@ class AiException implements Exception {
 
 const _timeout = Duration(seconds: 60);
 
-Future<String> _callModel(String system, String user, {double temperature = 0.9}) async {
+Future<String> _callModel(String system, String user, {double temperature = 0.9, int maxTokens = 1500}) async {
   final s = aiSettings;
   if (!s.hasKey) throw AiException('Chybí API klíč. Doplň ho v nastavení.');
 
@@ -132,7 +132,7 @@ Future<String> _callModel(String system, String user, {double temperature = 0.9}
             },
             body: jsonEncode({
               'model': s.model,
-              'max_tokens': 1500,
+              'max_tokens': maxTokens,
               'temperature': temperature,
               'system': system,
               'messages': [
@@ -182,8 +182,9 @@ Map<String, dynamic> _parseJson(String text) {
   throw AiException('Model nevrátil čitelný výsledek. Zkus to znovu.');
 }
 
-Future<Map<String, dynamic>> _callJson(String system, String user, {double temperature = 0.9}) async {
-  final text = await _callModel(system, user, temperature: temperature);
+Future<Map<String, dynamic>> _callJson(String system, String user,
+    {double temperature = 0.9, int maxTokens = 1500}) async {
+  final text = await _callModel(system, user, temperature: temperature, maxTokens: maxTokens);
   return _parseJson(text);
 }
 
@@ -200,7 +201,7 @@ const String _styleGuide = '''
 HOUSE STYLE (always apply unless the user clearly wants otherwise):
 Surreal monumental photography that must look like a real analog film photograph (Kodak Portra, Ektachrome, Fuji, medium or large format), never like a 3D render or illustration.
 Real landscapes: alpine meadows, Mediterranean cliffs and coasts, high plateaus with lakes, canyons, moors, salt flats, forests.
-One colossal, impossible structure or phenomenon dominates the frame, for example: giant serene faces carved into snowy mountains; white marble palaces and temple cities crowning peaks above the sea; megastructures with huge flat platforms; endless carved classical walls with giant round arches; hedge mazes and marble reliefs inside cliffs; white porcelain, bone or whipped cream like fluid sculptures full of holes, spikes and tendrils against pitch black or stormy skies; landscapes and cities warped into spirals, tunnels, vortices and stretched glitch streaks; starry night skies with the curvature of the Earth and gold lit megastructures; ruined aqueducts, colosseums and cliff monasteries with torch carrying monks and horse riders; endless fractal megacities seen through a window; flying saucers and giant machines in ordinary places; whole landscapes and cities bending up like waves, funnel holes and round tunnels through the earth with sky visible through them (Inception like); giant animals on hills; organic brutalist buildings with mosaic tiles; fashion editorial with sculptural couture.
+One colossal, impossible structure or phenomenon dominates the frame, for example: giant serene faces carved into snowy mountains; white marble palaces and temple cities crowning peaks above the sea; megastructures with huge flat platforms; endless carved classical walls with giant round arches; hedge mazes and marble reliefs inside cliffs; white porcelain, bone or whipped cream like fluid sculptures full of holes, spikes and tendrils against pitch black or stormy skies; landscapes and cities warped into spirals, tunnels, vortices and stretched glitch streaks; starry night skies with the curvature of the Earth and gold lit megastructures; ruined aqueducts, colosseums and cliff monasteries with torch carrying monks and horse riders; endless fractal megacities seen through a window; flying saucers and giant machines in ordinary places; whole landscapes and cities bending up like waves, funnel holes and round tunnels through the earth with sky visible through them (Inception like); giant animals on hills; sci fi floating platforms and pyramids of light; dark fantasy towers and fire; also, less often, glowing neon animals and jewelled chrome creatures on plain studio backgrounds; organic brutalist buildings with mosaic tiles; fashion editorial with sculptural couture.
 Almost always a tiny human figure (often in a robe or dark coat, usually seen from behind) to show monumental scale.
 Hard sunlight with deep shadows, or dramatic low key light; saturated cobalt blue skies or pitch black skies; believable materials, haze and perspective; fine film grain; calm, sacred, eerie, dreamlike mood. Default framing vertical 3:4.
 ''';
@@ -416,6 +417,10 @@ const Map<String, List<String>> _keywords = {
   'liquid': ['tekut', 'krém', 'porcelán', 'kost', 'pěn', 'mlék', 'bouř', 'blesk'],
   'vortex': ['vír', 'spirál', 'tunel', 'deformac', 'glitch', 'stoč', 'duh'],
   'holes': ['díra', 'díru', 'trychtýř', 'ohnut', 'ohyb', 'stoč', 'propad', 'zakřiv'],
+  'scifi': ['sci', 'ufo', 'plošin', 'pyramid', 'futur', 'vesmírn lo'],
+  'darkfantasy': ['temn', 'čaroděj', 'hřbitov', 'fantasy', 'sauron', 'blesk'],
+  'neon': ['neon', 'zář', 'plamen', 'duh', 'psychedel'],
+  'jewels': ['šperk', 'krystal', 'diamant', 'chrom', 'perl'],
   'cosmic': ['vesmír', 'hvězd', 'planet', 'měsíc', 'orbit', 'noc', 'zlat'],
   'costume': ['brně', 'helm', 'korun', 'kostým', 'král', 'rytíř'],
   'ruins': ['ruin', 'akvadukt', 'hrad', 'koloseum', 'mnich', 'pochod', 'kůň', 'kon'],
@@ -547,4 +552,42 @@ Map<String, String> rollChaos(PromptState s) {
   s.chaos = const [0, 0, 10, 25][_rng.nextInt(4)];
   s.weird = const [0, 0, 150, 400][_rng.nextInt(4)];
   return used;
+}
+
+// ---------------------------------------------------------------------------
+// Série od AI: N promptů ve stejném stylu
+// ---------------------------------------------------------------------------
+
+Future<({String style, List<String> prompts})> aiSeries({
+  required Target target,
+  required String ar,
+  required int count,
+  required String styleHint,
+  required String theme,
+}) async {
+  final system = '$_baseSystem\n${_targetRules(target, false, ar)}';
+  final user = jsonEncode({
+    'task': 'photo_series',
+    'count': count,
+    'random_seed': Random().nextInt(1 << 30),
+    'shared_style_in_english': styleHint,
+    'theme_from_user_in_czech': theme,
+    'instructions':
+        'Create a coherent series like one artist Instagram feed. Every image shares exactly the same photographic style: the same film stock, light, color grade, mood and framing habits, usually a tiny human figure for scale. Each image has a different colossal subject and a different real place, no two alike. Repeat the same style wording in every prompt so the series looks consistent. Follow the TARGET rules for each prompt.',
+    'return_format': {
+      'style': 'one Czech sentence naming the shared style',
+      'prompts': 'array of exactly $count English prompts',
+    },
+  });
+  final j = await _callJson(system, user, temperature: 1.0, maxTokens: 9000);
+  final list = j['prompts'];
+  final prompts = <String>[];
+  if (list is List) {
+    for (final p in list) {
+      final s = p.toString().trim();
+      if (s.isNotEmpty) prompts.add(s);
+    }
+  }
+  if (prompts.isEmpty) throw AiException('Model nevrátil žádné prompty. Zkus to znovu.');
+  return (style: (j['style'] ?? '').toString(), prompts: prompts);
 }
