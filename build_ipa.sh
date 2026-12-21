@@ -6,7 +6,8 @@ bash scripts/setup_platforms.sh
 flutter build ios --release --no-codesign
 rm -rf build/ipa_tmp && mkdir -p build/ipa_tmp/Payload
 cp -R build/ios/iphoneos/Runner.app build/ipa_tmp/Payload/
-(cd build/ipa_tmp && zip -qry ../../Monolit.ipa Payload)
+xattr -cr build/ipa_tmp/Payload
+(cd build/ipa_tmp && ditto -c -k --norsrc --keepParent Payload ../../Monolit.ipa)
 rm -rf build/ipa_tmp
 echo ""
 echo "Hotovo: $(pwd)/Monolit.ipa"

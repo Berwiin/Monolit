@@ -45,7 +45,9 @@ jobs:
         run: |
           mkdir -p ipa/Payload
           cp -R build/ios/iphoneos/Runner.app ipa/Payload/
-          (cd ipa && zip -qry ../Monolit-ios.ipa Payload)
+          xattr -cr ipa/Payload
+          (cd ipa && ditto -c -k --norsrc --keepParent Payload ../Monolit-ios.ipa)
+          unzip -tq Monolit-ios.ipa
       - uses: actions/upload-artifact@v4
         with:
           name: ios
