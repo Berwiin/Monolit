@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'i18n.dart';
 import 'builder.dart';
 import 'data.dart';
 
@@ -86,7 +87,7 @@ const _timeout = Duration(seconds: 60);
 
 Future<String> _callModel(String system, String user, {double temperature = 0.9, int maxTokens = 1500}) async {
   final s = aiSettings;
-  if (!s.hasKey) throw AiException('Chybí API klíč. Doplň ho v nastavení.');
+  if (!s.hasKey) throw AiException(t('Chybí API klíč. Doplň ho v nastavení.', 'The API key is missing. Add it in settings.'));
 
   http.Response res;
   try {
@@ -143,7 +144,7 @@ Future<String> _callModel(String system, String user, {double temperature = 0.9,
           .timeout(_timeout);
     }
   } catch (e) {
-    throw AiException('Nepodařilo se spojit s ${s.providerLabel}. Zkontroluj připojení.');
+    throw AiException(t('Nepodařilo se spojit s ${s.providerLabel}. Zkontroluj připojení.', 'Could not connect to ${s.providerLabel}. Check your connection.'));
   }
 
   final body = utf8.decode(res.bodyBytes);
@@ -167,19 +168,19 @@ Future<String> _callModel(String system, String user, {double temperature = 0.9,
       return content.where((c) => c['type'] == 'text').map((c) => c['text']).join();
     }
   } catch (_) {
-    throw AiException('Model vrátil prázdnou odpověď. Zkus to znovu.');
+    throw AiException(t('Model vrátil prázdnou odpověď. Zkus to znovu.', 'The model returned an empty answer. Try again.'));
   }
 }
 
 Map<String, dynamic> _parseJson(String text) {
   final start = text.indexOf('{');
   final end = text.lastIndexOf('}');
-  if (start < 0 || end <= start) throw AiException('Model nevrátil čitelný výsledek. Zkus to znovu.');
+  if (start < 0 || end <= start) throw AiException(t('Model nevrátil čitelný výsledek. Zkus to znovu.', 'The model did not return a readable result. Try again.'));
   try {
     final j = jsonDecode(text.substring(start, end + 1));
     if (j is Map<String, dynamic>) return j;
   } catch (_) {}
-  throw AiException('Model nevrátil čitelný výsledek. Zkus to znovu.');
+  throw AiException(t('Model nevrátil čitelný výsledek. Zkus to znovu.', 'The model did not return a readable result. Try again.'));
 }
 
 Future<Map<String, dynamic>> _callJson(String system, String user,
@@ -190,7 +191,7 @@ Future<Map<String, dynamic>> _callJson(String system, String user,
 
 Future<String> testConnection() async {
   final j = await _callJson(_baseSystem, 'Reply with JSON {"ok": true}.', temperature: 0);
-  return j['ok'] == true ? 'Funguje' : 'Odpověď přišla, ale je divná';
+  return j['ok'] == true ? t('Funguje', 'Works') : t('Odpověď přišla, ale je divná', 'An answer came, but it looks odd');
 }
 
 // ---------------------------------------------------------------------------
@@ -206,12 +207,15 @@ Almost always a tiny human figure (often in a robe or dark coat, usually seen fr
 Hard sunlight with deep shadows, or dramatic low key light; saturated cobalt blue skies or pitch black skies; believable materials, haze and perspective; fine film grain; calm, sacred, eerie, dreamlike mood. Default framing vertical 3:4.
 ''';
 
-const String _baseSystem = '''
+/// Jazyk textů pro uživatele (prompty jsou vždy anglicky).
+String get _lng => lang.en ? 'English' : 'Czech';
+
+String get _baseSystem => '''
 You are the creative engine of "Monolit", an iPhone app that turns rough ideas into image prompts for Google Nano Banana (Gemini image model) and Midjourney.
 $_styleGuide
 Rules:
 Always answer with ONE valid JSON object and nothing else.
-All text meant for the user (titles, concepts, questions, options, summaries) is in natural Czech. Never use dashes (the characters - – —) in Czech text; use commas or separate sentences instead.
+All text meant for the user (titles, concepts, questions, options, summaries) is in natural $_lng. Never use dashes (the characters - – —) in that text; use commas or separate sentences instead. The user may write in Czech or English, understand both.
 Final image prompts are always in English.
 ''';
 
@@ -270,17 +274,17 @@ Future<IdeaDraft> expandIdea(String idea, Target target, bool editMode) async {
 
   final user = jsonEncode({
     'task': 'expand_idea',
-    'idea_from_user_in_czech': idea,
+    'idea_from_user': idea,
     'target': target.label,
     'editing_own_photo': editMode,
     'return_format': {
-      'title': 'short Czech title, max 4 words',
+      'title': 'short $_lng title, max 4 words',
       'concept':
-          'Czech, 3 to 5 sentences: take the user idea seriously, keep everything they asked for, and develop it in the house style into a concrete, striking image (what exactly is colossal, where, from which point of view, which light, which figure). Be specific and visual.',
+          '$_lng, 3 to 5 sentences: take the user idea seriously, keep everything they asked for, and develop it in the house style into a concrete, striking image (what exactly is colossal, where, from which point of view, which light, which figure). Be specific and visual.',
       'questions': [
         {
-          'q': 'Czech question about a decision that really changes the image',
-          'options': ['3 or 4 short Czech answers, the first one is your recommendation']
+          'q': '$_lng question about a decision that really changes the image',
+          'options': ['3 or 4 short $_lng answers, the first one is your recommendation']
         }
       ]
     },
@@ -302,7 +306,7 @@ Future<IdeaDraft> expandIdea(String idea, Target target, bool editMode) async {
     }
   }
   return IdeaDraft(
-    title: (j['title'] ?? 'Nápad').toString(),
+    title: (j['title'] ?? t('Nápad', 'Idea')).toString(),
     concept: (j['concept'] ?? idea).toString(),
     questions: qs.take(4).toList(),
   );
@@ -333,19 +337,19 @@ Future<PromptResult> buildFromIdea({
   final system = '$_baseSystem\n${_targetRules(target, editMode, ar)}';
   final user = jsonEncode({
     'task': 'write_final_prompt',
-    'original_idea_in_czech': idea,
-    'agreed_concept_in_czech': concept,
+    'original_idea': idea,
+    'agreed_concept': concept,
     'answers': answered,
-    'extra_wishes_in_czech': extra,
+    'extra_wishes': extra,
     'return_format': {
       'prompt': 'the final English prompt following the TARGET rules',
-      'summary': 'one Czech sentence describing the resulting image',
+      'summary': 'one $_lng sentence describing the resulting image',
     },
   });
 
   final j = await _callJson(system, user, temperature: 0.8);
   final prompt = (j['prompt'] ?? '').toString().trim();
-  if (prompt.isEmpty) throw AiException('Model nevrátil prompt. Zkus to znovu.');
+  if (prompt.isEmpty) throw AiException(t('Model nevrátil prompt. Zkus to znovu.', 'The model did not return a prompt. Try again.'));
   return PromptResult(prompt, (j['summary'] ?? '').toString());
 }
 
@@ -357,22 +361,22 @@ Future<PromptResult> refinePrompt({
   required String ar,
 }) async {
   if (!aiSettings.hasKey) {
-    throw AiException('Úpravy slovem potřebují AI klíč. Doplň ho v nastavení.');
+    throw AiException(t('Úpravy slovem potřebují AI klíč. Doplň ho v nastavení.', 'Editing with words needs an AI key. Add it in settings.'));
   }
   final system = '$_baseSystem\n${_targetRules(target, editMode, ar)}';
   final user = jsonEncode({
     'task': 'revise_prompt',
     'current_prompt': prompt,
-    'requested_change_in_czech': change,
+    'requested_change': change,
     'instructions': 'Apply the change, keep everything else that still fits, keep the TARGET rules.',
     'return_format': {
       'prompt': 'the revised English prompt',
-      'summary': 'one Czech sentence describing the resulting image',
+      'summary': 'one $_lng sentence describing the resulting image',
     },
   });
   final j = await _callJson(system, user, temperature: 0.7);
   final p = (j['prompt'] ?? '').toString().trim();
-  if (p.isEmpty) throw AiException('Model nevrátil prompt. Zkus to znovu.');
+  if (p.isEmpty) throw AiException(t('Model nevrátil prompt. Zkus to znovu.', 'The model did not return a prompt. Try again.'));
   return PromptResult(p, (j['summary'] ?? '').toString());
 }
 
@@ -385,16 +389,16 @@ Future<({String title, String concept, String prompt})> aiSurprise(Target target
     'instructions':
         'Invent one completely original, unexpected image in the house style that is NOT one of the listed examples. Combine an unusual colossal subject, an unexpected real place and a strange but beautiful detail.',
     'return_format': {
-      'title': 'short Czech title',
-      'concept': 'Czech, 2 sentences',
+      'title': 'short $_lng title',
+      'concept': '$_lng, 2 sentences',
       'prompt': 'final English prompt following the TARGET rules',
     },
   });
   final j = await _callJson(system, user, temperature: 1.0);
   final p = (j['prompt'] ?? '').toString().trim();
-  if (p.isEmpty) throw AiException('Model nevrátil prompt. Zkus to znovu.');
+  if (p.isEmpty) throw AiException(t('Model nevrátil prompt. Zkus to znovu.', 'The model did not return a prompt. Try again.'));
   return (
-    title: (j['title'] ?? 'Překvapení').toString(),
+    title: (j['title'] ?? t('Překvapení', 'Surprise')).toString(),
     concept: (j['concept'] ?? '').toString(),
     prompt: p,
   );
@@ -405,28 +409,28 @@ Future<({String title, String concept, String prompt})> aiSurprise(Target target
 // ---------------------------------------------------------------------------
 
 const Map<String, List<String>> _keywords = {
-  'faces': ['tvář', 'tvar obl', 'obličej', 'hlav', 'socha', 'maska', 'oči'],
-  'portals': ['portál', 'brán', 'oblouk', 'dveře', 'rám'],
-  'cities': ['utopi', 'bílé měst', 'snové'],
-  'brutal': ['beton', 'brutal', 'mozaik', 'art deco'],
-  'fashion': ['mód', 'model', 'šaty', 'auto', 'brně', 'kostým', 'editorial'],
-  'green': ['tráv', 'mech', 'louk', 'kopec', 'strom'],
-  'interior': ['interiér', 'pokoj', 'kuchyň', 'místnost', 'sál'],
-  'temples': ['chrám', 'palác', 'měst', 'katedr', 'hrad', 'věž', 'kupol', 'pevnost'],
-  'gardens': ['zahrad', 'labyrint', 'bludiš', 'živý plot', 'reliéf', 'teras'],
-  'liquid': ['tekut', 'krém', 'porcelán', 'kost', 'pěn', 'mlék', 'bouř', 'blesk'],
-  'vortex': ['vír', 'spirál', 'tunel', 'deformac', 'glitch', 'stoč', 'duh'],
-  'holes': ['díra', 'díru', 'trychtýř', 'ohnut', 'ohyb', 'stoč', 'propad', 'zakřiv'],
-  'scifi': ['sci', 'ufo', 'plošin', 'pyramid', 'futur', 'vesmírn lo'],
-  'darkfantasy': ['temn', 'čaroděj', 'hřbitov', 'fantasy', 'sauron', 'blesk'],
-  'neon': ['neon', 'zář', 'plamen', 'duh', 'psychedel'],
-  'jewels': ['šperk', 'krystal', 'diamant', 'chrom', 'perl'],
-  'cosmic': ['vesmír', 'hvězd', 'planet', 'měsíc', 'orbit', 'noc', 'zlat'],
-  'costume': ['brně', 'helm', 'korun', 'kostým', 'král', 'rytíř'],
-  'ruins': ['ruin', 'akvadukt', 'hrad', 'koloseum', 'mnich', 'pochod', 'kůň', 'kon'],
-  'megacity': ['megaměst', 'okn', 'manhattan', 'paříž', 'paneláky', 'fraktál', 'kráter'],
-  'machines': ['ufo', 'talíř', 'tank', 'letad', 'lod', 'stroj'],
-  'giants': ['kočk', 'dinosaur', 'zvíř', 'kráva', 'strom', 'mrak', 'vln'],
+  'faces': ['tvář', 'tvar obl', 'obličej', 'hlav', 'socha', 'maska', 'oči', 'face', 'head', 'statue', 'mask', 'eyes'],
+  'portals': ['portál', 'brán', 'oblouk', 'dveře', 'rám', 'portal', 'gate', 'arch', 'door', 'frame'],
+  'cities': ['utopi', 'bílé měst', 'snové', 'utopia', 'white city'],
+  'brutal': ['beton', 'brutal', 'mozaik', 'art deco', 'concrete'],
+  'fashion': ['mód', 'model', 'šaty', 'auto', 'brně', 'kostým', 'editorial', 'fashion', 'dress', 'suit'],
+  'green': ['tráv', 'mech', 'louk', 'kopec', 'strom', 'grass', 'moss', 'meadow', 'hill'],
+  'interior': ['interiér', 'pokoj', 'kuchyň', 'místnost', 'sál', 'room', 'kitchen', 'interior', 'hall'],
+  'temples': ['chrám', 'palác', 'měst', 'katedr', 'hrad', 'věž', 'kupol', 'pevnost', 'temple', 'palace', 'cathedral', 'dome'],
+  'gardens': ['zahrad', 'labyrint', 'bludiš', 'živý plot', 'reliéf', 'teras', 'garden', 'maze', 'hedge', 'terrace'],
+  'liquid': ['tekut', 'krém', 'porcelán', 'kost', 'pěn', 'mlék', 'bouř', 'blesk', 'liquid', 'cream', 'porcelain', 'bone', 'foam', 'milk'],
+  'vortex': ['vír', 'spirál', 'tunel', 'deformac', 'glitch', 'stoč', 'duh', 'vortex', 'spiral', 'tunnel', 'rainbow'],
+  'holes': ['díra', 'díru', 'trychtýř', 'ohnut', 'ohyb', 'stoč', 'propad', 'zakřiv', 'hole', 'funnel', 'bent', 'curl', 'sinkhole'],
+  'scifi': ['sci', 'ufo', 'plošin', 'pyramid', 'futur', 'vesmírn lo', 'platform', 'future'],
+  'darkfantasy': ['temn', 'čaroděj', 'hřbitov', 'fantasy', 'sauron', 'blesk', 'dark', 'wizard', 'cemetery', 'lightning'],
+  'neon': ['neon', 'zář', 'plamen', 'duh', 'psychedel', 'glow', 'flame'],
+  'jewels': ['šperk', 'krystal', 'diamant', 'chrom', 'perl', 'jewel', 'crystal', 'diamond', 'pearl'],
+  'cosmic': ['vesmír', 'hvězd', 'planet', 'měsíc', 'orbit', 'noc', 'zlat', 'space', 'star', 'moon', 'night', 'gold'],
+  'costume': ['brně', 'helm', 'korun', 'kostým', 'král', 'rytíř', 'armor', 'crown', 'king', 'knight'],
+  'ruins': ['ruin', 'akvadukt', 'hrad', 'koloseum', 'mnich', 'pochod', 'kůň', 'kon', 'aqueduct', 'castle', 'colosseum', 'monk', 'torch', 'horse'],
+  'megacity': ['megaměst', 'okn', 'manhattan', 'paříž', 'paneláky', 'fraktál', 'kráter', 'megacity', 'window', 'paris', 'skyscraper'],
+  'machines': ['ufo', 'talíř', 'tank', 'letad', 'lod', 'stroj', 'saucer', 'plane', 'ship', 'machine'],
+  'giants': ['kočk', 'dinosaur', 'zvíř', 'kráva', 'strom', 'mrak', 'vln', 'cat', 'animal', 'cow', 'tree', 'cloud', 'wave'],
 };
 
 String _detectScene(String idea) {
@@ -452,13 +456,14 @@ IdeaDraft _localExpand(String idea) {
   return IdeaDraft(
     title: scene.name,
     concept:
-        'Bez AI klíče umím nápad jen zasadit do stylu. Vybral jsem scénu ${scene.name} (${scene.hint.toLowerCase()}). Tvůj nápad dám do promptu tak, jak jsi ho napsal, Nano Banana česky rozumí. Doplň odpovědi a zbytek dotáhnu z připravených složek.',
+        t('Bez AI klíče umím nápad jen zasadit do stylu. Vybral jsem scénu ${scene.name} (${scene.hint.toLowerCase()}). Tvůj nápad dám do promptu tak, jak jsi ho napsal, Nano Banana česky rozumí. Doplň odpovědi a zbytek dotáhnu z připravených složek.',
+            'Without an AI key I can only place your idea into the style. I picked the scene ${scene.name} (${scene.hint.toLowerCase()}). Your idea goes into the prompt exactly as you wrote it. Answer the questions and I will fill in the rest from the prepared parts.'),
     offline: true,
     sceneId: sceneId,
     questions: [
       IdeaQuestion(
-        'Jaké má být nebe a světlo?',
-        ['Polední slunce, kobaltové nebe', 'Černé noční nebe', 'Temná bouře', 'Zlatá hodina'],
+        t('Jaké má být nebe a světlo?', 'What should the sky and light be like?'),
+        [t('Polední slunce, kobaltové nebe', 'Midday sun, cobalt sky'), t('Černé noční nebe', 'Black night sky'), t('Temná bouře', 'Dark storm'), t('Zlatá hodina', 'Golden hour')],
         [
           'harsh midday sun with deep hard shadows|deep cobalt blue sky',
           'single hard light with deep blacks|pitch black sky',
@@ -467,8 +472,8 @@ IdeaDraft _localExpand(String idea) {
         ],
       ),
       IdeaQuestion(
-        'Kdo bude ve fotce kvůli měřítku?',
-        ['Malá postava zády', 'Mnich v oranžovém', 'Skupinka lidí', 'Nikdo'],
+        t('Kdo bude ve fotce kvůli měřítku?', 'Who is in the photo for scale?'),
+        [t('Malá postava zády', 'Small figure from behind'), t('Mnich v oranžovém', 'Monk in orange'), t('Skupinka lidí', 'A few people'), t('Nikdo', 'Nobody')],
         [
           'a tiny lone figure in a long black robe, seen from behind',
           'a solitary monk in a bright orange robe, small in the frame',
@@ -477,8 +482,8 @@ IdeaDraft _localExpand(String idea) {
         ],
       ),
       IdeaQuestion(
-        'Odkud se díváme?',
-        ['Z louky zespodu', 'Z dálky, teleobjektiv', 'Letecký pohled', 'Přesně souměrně'],
+        t('Odkud se díváme?', 'Where are we looking from?'),
+        [t('Z louky zespodu', 'Low from the meadow'), t('Z dálky, teleobjektiv', 'From afar, telephoto'), t('Letecký pohled', 'Aerial view'), t('Přesně souměrně', 'Perfectly symmetrical')],
         [
           'low angle from the meadow looking up',
           'telephoto compressed perspective from far away',
@@ -521,12 +526,12 @@ PromptResult _localBuild(String idea, IdeaDraft draft, Map<int, String> answers,
   if (comp != null) s.values['composition'] = comp;
 
   // Vlastní nápad je hlavní motiv.
-  s.values['subject'] = 'the main idea (written in Czech): "${idea.trim()}", rendered at a colossal scale';
-  s.extra = extra.trim().isEmpty ? '' : 'Czech notes: "${extra.trim()}"';
+  s.values['subject'] = 'the main idea (written in $_lng): "${idea.trim()}", rendered at a colossal scale';
+  s.extra = extra.trim().isEmpty ? '' : '$_lng notes: "${extra.trim()}"';
 
   return PromptResult(
     buildPrompt(s),
-    'Základní prompt bez AI. S klíčem by byl rozvedenější a v angličtině.',
+    t('Základní prompt bez AI. S klíčem by byl rozvedenější a v angličtině.', 'Basic prompt without AI. With a key it would be more developed.'),
     offline: true,
   );
 }
@@ -571,11 +576,11 @@ Future<({String style, List<String> prompts})> aiSeries({
     'count': count,
     'random_seed': Random().nextInt(1 << 30),
     'shared_style_in_english': styleHint,
-    'theme_from_user_in_czech': theme,
+    'theme_from_user': theme,
     'instructions':
         'Create a coherent series like one artist Instagram feed. Every image shares exactly the same photographic style: the same film stock, light, color grade, mood and framing habits, usually a tiny human figure for scale. Each image has a different colossal subject and a different real place, no two alike. Repeat the same style wording in every prompt so the series looks consistent. Follow the TARGET rules for each prompt.',
     'return_format': {
-      'style': 'one Czech sentence naming the shared style',
+      'style': 'one $_lng sentence naming the shared style',
       'prompts': 'array of exactly $count English prompts',
     },
   });
@@ -588,6 +593,6 @@ Future<({String style, List<String> prompts})> aiSeries({
       if (s.isNotEmpty) prompts.add(s);
     }
   }
-  if (prompts.isEmpty) throw AiException('Model nevrátil žádné prompty. Zkus to znovu.');
+  if (prompts.isEmpty) throw AiException(t('Model nevrátil žádné prompty. Zkus to znovu.', 'The model returned no prompts. Try again.'));
   return (style: (j['style'] ?? '').toString(), prompts: prompts);
 }

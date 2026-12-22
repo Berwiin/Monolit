@@ -1,61 +1,33 @@
+English | [Čeština](README.cs.md)
+
 <p align="center"><img src="assets/icon.png" width="160" alt="Monolit"></p>
 
 <h1 align="center">Monolit</h1>
 
-Generátor promptů pro **Nano Banana (Gemini)** a **Midjourney** ve stylu surreálné monumentální fotografie: obří tváře v horách, chrámová města, víry a deformace, megaměsta za oknem, ruiny s mnichy, UFO, kosmos.
+A prompt generator for **Nano Banana (Gemini)** and **Midjourney** in the style of surreal monumental photography. Runs on **iPhone, Android, Mac and Windows**, in **English and Czech**.
 
-Běží na **iPhonu, Androidu, Macu a Windows**.
+## Download
 
-## Stažení
-
-Klepni na svou platformu, stáhne se poslední verze:
-
-| Platforma | Stáhnout | Instalace |
+| Platform | Download | Install |
 |---|---|---|
-| iPhone | [Monolit-ios.ipa](../../releases/latest/download/Monolit-ios.ipa) | přes SideStore nebo FlareStore |
-| Android | [Monolit-android.apk](../../releases/latest/download/Monolit-android.apk) | otevřít a povolit instalaci z neznámých zdrojů |
-| Mac | [Monolit-macos.zip](../../releases/latest/download/Monolit-macos.zip) | rozbalit, poprvé otevřít pravým tlačítkem a Otevřít |
-| Windows | [Monolit-windows.zip](../../releases/latest/download/Monolit-windows.zip) | rozbalit a spustit `monolit.exe` |
+| iPhone | [Monolit-ios.ipa](../../releases/latest/download/Monolit-ios.ipa) | with SideStore or FlareStore |
+| Android | [Monolit-android.apk](../../releases/latest/download/Monolit-android.apk) | open it and allow installs from unknown sources |
+| Mac | [Monolit-macos.zip](../../releases/latest/download/Monolit-macos.zip) | unzip, first launch with right click and Open |
+| Windows | [Monolit-windows.zip](../../releases/latest/download/Monolit-windows.zip) | unzip and run `monolit.exe` |
 
-Starší verze jsou v [Releases](../../releases).
+## What it does
 
-## První spuštění
+1. **Idea:** type or dictate what you want. The AI develops it, asks a few questions and writes the prompt.
+2. **Random:** a completely random prompt mixed from all scenes.
+3. **Presets:** 22 scenes plus Mix, every part can be picked, rerolled or locked.
+4. **Saved:** favorites and history.
 
-1. V záložce **Nápad** klepni na ikonu vpravo nahoře.
-2. Vlož klíč od Gemini, je zdarma na [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
-3. Klepni na Otestovat a Uložit. Klíč zůstává jen v tvém zařízení.
+**Series:** 5 to 30 prompts in one shared style, each with a different subject.
 
-Bez klíče fungují záložky Náhodný a Připravené naplno, Nápad jen v základním režimu.
+## First launch
 
-## Chyby a nápady
+Tap the icon in the top right corner of the **Idea** tab. There you can switch the language and paste a Gemini key, free at [aistudio.google.com/apikey](https://aistudio.google.com/apikey). The key stays on your device. Random, Presets and Series work without a key.
 
-Když něco nefunguje, založ [Issue](../../issues/new) a napiš platformu a co se stalo.
+## Bugs and ideas
 
-## Co umí
-
-Čtyři záložky:
-
-1. **Nápad:** napíšeš nebo nadiktuješ česky, co chceš. AI nápad rozvede, zeptá se na pár věcí a napíše prompt. Hotový prompt jde upravit větou typu „ať je noc“.
-2. **Náhodný:** úplně náhodný prompt, každá složka z jiné scény. Tlačítka jsou dole, takže stačí mačkat Nový a Kopírovat a do Gemini. S klíčem i Překvapení od AI.
-3. **Připravené:** 22 scén plus Mix, každá složka promptu jde vybrat, přelosovat nebo zamknout.
-4. **Uložené:** oblíbené a historie.
-
-**Série:** v Náhodném i Připravených vytvoříš 5 až 30 promptů ve stejném stylu (stejný film, světlo, barvy a nálada, jiný motiv), jako když autor dělá jeden karusel. Kopírovat jde každý zvlášť nebo všechny najednou.
-
-AI klíč se nastavuje ikonou vpravo nahoře v záložce Nápad. Gemini klíč je zdarma na aistudio.google.com/apikey, jde použít i Claude. Bez klíče běží Nápad v základním režimu.
-
-## Nové vydání
-
-V GitHubu otevři **Actions > Release > Run workflow**. Za zhruba 15 minut se v Releases objeví všechny čtyři verze. Případně pushni tag, třeba `git tag v1.2.0 && git push --tags`.
-
-## Vlastní build
-
-```
-bash scripts/setup_platforms.sh   # vytvoří složky platforem a oprávnění
-flutter build apk                 # Android
-flutter build macos               # Mac
-flutter build windows             # Windows (na Windows)
-bash build_ipa.sh                 # iPhone IPA (na Macu)
-```
-
-Scény a nabídky jsou v `lib/data.dart`, instrukce pro AI v `lib/ai.dart`.
+Open an [issue](../../issues/new) with your platform and what happened.

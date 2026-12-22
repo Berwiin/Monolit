@@ -3,13 +3,14 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'i18n.dart';
 import 'ai.dart';
 import 'builder.dart';
 import 'data.dart';
 import 'main.dart';
 
 /// Složky, které můžou zůstat v celé sérii stejné (styl autora).
-const List<String> seriesStyleKeys = [
+final List<String> seriesStyleKeys = [
   'camera',
   'light',
   'palette',
@@ -69,14 +70,14 @@ class SeriesPage extends StatefulWidget {
   /// Když je zadaný, série převezme styl z tohoto promptu (z Náhody).
   final PromptState? from;
   final Target target;
-  const SeriesPage({super.key, this.from, this.target = Target.nanoBanana});
+  SeriesPage({super.key, this.from, this.target = Target.nanoBanana});
 
   @override
   State<SeriesPage> createState() => _SeriesPageState();
 }
 
 class _SeriesPageState extends State<SeriesPage> {
-  static const String fromId = '__from';
+  static final String fromId = '__from';
 
   late Target _target = widget.target;
   late String _sceneId = widget.from != null ? fromId : 'faces';
@@ -148,7 +149,7 @@ class _SeriesPageState extends State<SeriesPage> {
     } on AiException catch (e) {
       _error = e.message;
     } catch (e) {
-      _error = 'Něco se pokazilo: $e';
+      _error = t('Něco se pokazilo: $e', 'Something went wrong: $e');
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -160,13 +161,13 @@ class _SeriesPageState extends State<SeriesPage> {
     ].join('\n\n');
     await Clipboard.setData(ClipboardData(text: text));
     HapticFeedback.mediumImpact();
-    if (mounted) showToast(context, 'Zkopírováno ${_items.length} promptů');
+    if (mounted) showToast(context, t('Zkopírováno ${_items.length} promptů', 'Copied ${_items.length} prompts'));
   }
 
   @override
   Widget build(BuildContext context) {
     final sceneChips = <(String, String)>[
-      if (widget.from != null) (fromId, 'Aktuální styl'),
+      if (widget.from != null) (fromId, t('Aktuální styl', 'Current style')),
       for (final s in scenes) (s.id, s.name),
     ];
 
@@ -174,12 +175,12 @@ class _SeriesPageState extends State<SeriesPage> {
       appBar: AppBar(
         backgroundColor: C.bg,
         foregroundColor: C.ivory,
-        title: const Text('Série ve stejném stylu', style: TextStyle(fontFamily: serif, fontSize: 20)),
+        title: Text(t('Série ve stejném stylu', 'Series in one style'), style: TextStyle(fontFamily: serif, fontSize: 20)),
         actions: [
           IconButton(
-            tooltip: 'Kopírovat vše',
+            tooltip: t('Kopírovat vše', 'Copy all'),
             onPressed: _items.isEmpty ? null : _copyAll,
-            icon: const Icon(Icons.copy_all),
+            icon: Icon(Icons.copy_all),
           ),
         ],
       ),
@@ -190,14 +191,14 @@ class _SeriesPageState extends State<SeriesPage> {
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.only(bottom: 20),
+                padding: EdgeInsets.only(bottom: 20),
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                    padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
                     child: SegmentedButton<Target>(
                       showSelectedIcon: false,
                       style: segmentedStyle(),
-                      segments: const [
+                      segments: [
                         ButtonSegment(value: Target.nanoBanana, label: Text('Nano Banana')),
                         ButtonSegment(value: Target.midjourney, label: Text('Midjourney')),
                       ],
@@ -208,14 +209,14 @@ class _SeriesPageState extends State<SeriesPage> {
                       },
                     ),
                   ),
-                  const SectionLabel('Styl'),
+                  SectionLabel(t('Styl', 'Style')),
                   SizedBox(
                     height: 40,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      padding: EdgeInsets.symmetric(horizontal: 20),
                       itemCount: sceneChips.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      separatorBuilder: (_, __) => SizedBox(width: 8),
                       itemBuilder: (_, i) {
                         final (id, name) = sceneChips[i];
                         final sel = id == _sceneId;
@@ -226,7 +227,7 @@ class _SeriesPageState extends State<SeriesPage> {
                           labelStyle: TextStyle(color: sel ? C.bg : C.ivory, fontSize: 13),
                           selectedColor: C.ivory,
                           backgroundColor: C.surface,
-                          side: const BorderSide(color: C.line),
+                          side: BorderSide(color: C.line),
                           onSelected: (_) {
                             _sceneId = id;
                             _newStyle();
@@ -236,9 +237,9 @@ class _SeriesPageState extends State<SeriesPage> {
                       },
                     ),
                   ),
-                  const SectionLabel('Stejné v celé sérii'),
+                  SectionLabel(t('Stejné v celé sérii', 'Same across the series')),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: EdgeInsets.symmetric(horizontal: 20),
                     child: Wrap(
                       spacing: 8,
                       runSpacing: 8,
@@ -250,7 +251,7 @@ class _SeriesPageState extends State<SeriesPage> {
                             showCheckmark: false,
                             selectedColor: C.ivory,
                             backgroundColor: C.surface,
-                            side: const BorderSide(color: C.line),
+                            side: BorderSide(color: C.line),
                             labelStyle: TextStyle(
                               fontSize: 13,
                               color: _keep.contains(k) ? C.bg : C.ivory,
@@ -269,9 +270,9 @@ class _SeriesPageState extends State<SeriesPage> {
                   ),
                   if (_keep.isNotEmpty)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                      padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
                       child: Container(
-                        padding: const EdgeInsets.all(12),
+                        padding: EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: C.surface,
                           borderRadius: BorderRadius.circular(12),
@@ -283,15 +284,15 @@ class _SeriesPageState extends State<SeriesPage> {
                               if (_keep.contains(k) && (_base.values[k] ?? '').isNotEmpty)
                                 '${slotByKey(k).label}: ${_base.values[k]}',
                           ].join('\n'),
-                          style: const TextStyle(color: C.muted, fontSize: 12, height: 1.45),
+                          style: TextStyle(color: C.muted, fontSize: 12, height: 1.45),
                         ),
                       ),
                     ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 14, 12, 0),
+                    padding: EdgeInsets.fromLTRB(20, 14, 12, 0),
                     child: Row(
                       children: [
-                        Text('Počet: $_count', style: const TextStyle(color: C.ivory, fontSize: 14)),
+                        Text(t('Počet: $_count', 'Count: $_count'), style: TextStyle(color: C.ivory, fontSize: 14)),
                         Expanded(
                           child: Slider(
                             value: _count.toDouble(),
@@ -307,12 +308,12 @@ class _SeriesPageState extends State<SeriesPage> {
                   ),
                   if (_target == Target.midjourney)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
+                      padding: EdgeInsets.fromLTRB(8, 0, 8, 0),
                       child: SwitchListTile(
                         value: _sameSeed,
                         activeTrackColor: C.accent,
-                        title: const Text('Stejný seed', style: TextStyle(color: C.ivory)),
-                        subtitle: const Text('Midjourney pak drží podobný vzhled celé série',
+                        title: Text(t('Stejný seed', 'Same seed'), style: TextStyle(color: C.ivory)),
+                        subtitle: Text(t('Midjourney pak drží podobný vzhled celé série', 'Midjourney then keeps a similar look across the series'),
                             style: TextStyle(color: C.muted, fontSize: 12)),
                         onChanged: (v) {
                           _sameSeed = v;
@@ -322,34 +323,34 @@ class _SeriesPageState extends State<SeriesPage> {
                       ),
                     ),
                   if (aiSettings.hasKey) ...[
-                    const SectionLabel('Téma pro AI (nepovinné)'),
+                    SectionLabel(t('Téma pro AI (nepovinné)', 'Theme for the AI (optional)')),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      padding: EdgeInsets.symmetric(horizontal: 20),
                       child: TextField(
                         controller: _theme,
-                        style: const TextStyle(color: C.ivory),
-                        decoration: fieldDecoration('Třeba: díry do měst, nebo Praha'),
+                        style: TextStyle(color: C.ivory),
+                        decoration: fieldDecoration(t('Třeba: díry do měst, nebo Praha', 'For example: holes in cities, or Prague')),
                       ),
                     ),
                   ],
                   if (_aiStyle.isNotEmpty)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(22, 16, 22, 0),
+                      padding: EdgeInsets.fromLTRB(22, 16, 22, 0),
                       child: Text(_aiStyle,
-                          style: const TextStyle(fontFamily: serif, fontSize: 16, color: C.ivory)),
+                          style: TextStyle(fontFamily: serif, fontSize: 16, color: C.ivory)),
                     ),
                   if (_error != null)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(22, 14, 22, 0),
-                      child: Text(_error!, style: const TextStyle(color: C.accent, fontSize: 13)),
+                      padding: EdgeInsets.fromLTRB(22, 14, 22, 0),
+                      child: Text(_error!, style: TextStyle(color: C.accent, fontSize: 13)),
                     ),
-                  SectionLabel('${_items.length} promptů'),
+                  SectionLabel(t('${_items.length} promptů', '${_items.length} prompts')),
                   for (var i = 0; i < _items.length; i++) _item(i),
                 ],
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 10),
               child: Row(
                 children: [
                   Expanded(
@@ -358,7 +359,7 @@ class _SeriesPageState extends State<SeriesPage> {
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: C.ivory,
-                          side: const BorderSide(color: C.line),
+                          side: BorderSide(color: C.line),
                         ),
                         onPressed: _busy
                             ? null
@@ -366,22 +367,22 @@ class _SeriesPageState extends State<SeriesPage> {
                                 _newStyle();
                                 _generate();
                               },
-                        icon: const Icon(Icons.casino_outlined, size: 20),
-                        label: const Text('Jiný styl'),
+                        icon: Icon(Icons.casino_outlined, size: 20),
+                        label: Text(t('Jiný styl', 'New style')),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   Expanded(
                     child: SizedBox(
                       height: 52,
                       child: FilledButton.icon(
                         onPressed: _busy ? null : (aiSettings.hasKey ? _generateAi : _generate),
                         icon: _busy
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                             : Icon(aiSettings.hasKey ? Icons.auto_awesome : Icons.refresh, size: 20),
-                        label: Text(aiSettings.hasKey ? 'Série od AI' : 'Nová série'),
+                        label: Text(aiSettings.hasKey ? t('Série od AI', 'AI series') : t('Nová série', 'New series')),
                       ),
                     ),
                   ),
@@ -397,42 +398,42 @@ class _SeriesPageState extends State<SeriesPage> {
   Widget _item(int i) {
     final text = _items[i];
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Container(
         decoration: BoxDecoration(
           color: C.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: C.line),
         ),
-        padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+        padding: EdgeInsets.fromLTRB(12, 10, 4, 10),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
               width: 26,
               child: Text('${i + 1}',
-                  style: const TextStyle(fontFamily: mono, fontSize: 12, color: C.accent)),
+                  style: TextStyle(fontFamily: mono, fontSize: 12, color: C.accent)),
             ),
             Expanded(
               child: SelectableText(text,
-                  style: const TextStyle(fontFamily: mono, fontSize: 12, height: 1.45, color: C.ivory)),
+                  style: TextStyle(fontFamily: mono, fontSize: 12, height: 1.45, color: C.ivory)),
             ),
             Column(
               children: [
                 IconButton(
                   visualDensity: VisualDensity.compact,
-                  tooltip: 'Kopírovat',
-                  onPressed: () => copyPrompt(context, text, target: _target, scene: 'Série'),
-                  icon: const Icon(Icons.copy, size: 18, color: C.ivory),
+                  tooltip: t('Kopírovat', 'Copy'),
+                  onPressed: () => copyPrompt(context, text, target: _target, scene: t('Série', 'Series')),
+                  icon: Icon(Icons.copy, size: 18, color: C.ivory),
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
-                  tooltip: 'Otevřít',
+                  tooltip: t('Otevřít', 'Open'),
                   onPressed: () async {
-                    await copyPrompt(context, text, target: _target, scene: 'Série');
+                    await copyPrompt(context, text, target: _target, scene: t('Série', 'Series'));
                     if (context.mounted) await openTarget(context, _target);
                   },
-                  icon: const Icon(Icons.open_in_new, size: 18, color: C.muted),
+                  icon: Icon(Icons.open_in_new, size: 18, color: C.muted),
                 ),
               ],
             ),

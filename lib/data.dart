@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
+import 'i18n.dart';
+
 /// Jedna složka promptu (motiv, krajina, světlo...).
 class SlotDef {
   final String key;
-  final String label;
+  final String labelCs;
   final IconData icon;
-  const SlotDef(this.key, this.label, this.icon);
+  const SlotDef(this.key, String label, this.icon) : labelCs = label;
+  String get label => lang.en ? (slotEn[key] ?? labelCs) : labelCs;
 }
 
 const List<SlotDef> allSlots = [
@@ -25,17 +28,20 @@ SlotDef slotByKey(String key) => allSlots.firstWhere((s) => s.key == key);
 /// Tématická scéna. Pools přepisují výchozí nabídku jen pro uvedené složky.
 class Scene {
   final String id;
-  final String name;
-  final String hint;
+  final String nameCs;
+  final String hintCs;
   final IconData icon;
   final Map<String, List<String>> pools;
   const Scene({
     required this.id,
-    required this.name,
-    required this.hint,
+    required String name,
+    required String hint,
     required this.icon,
     required this.pools,
-  });
+  })  : nameCs = name,
+        hintCs = hint;
+  String get name => lang.en ? (sceneEn[id]?.$1 ?? nameCs) : nameCs;
+  String get hint => lang.en ? (sceneEn[id]?.$2 ?? hintCs) : hintCs;
 }
 
 const Map<String, List<String>> basePools = {

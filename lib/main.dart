@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'i18n.dart';
 import 'ai.dart';
 import 'builder.dart';
 import 'data.dart';
@@ -11,33 +12,34 @@ import 'series_page.dart';
 import 'storage.dart';
 
 class C {
-  static const bg = Color(0xFF0D0D0B);
-  static const surface = Color(0xFF181815);
-  static const surface2 = Color(0xFF22221E);
-  static const line = Color(0xFF2E2D28);
-  static const ivory = Color(0xFFEDE8DD);
-  static const muted = Color(0xFF8C887E);
-  static const accent = Color(0xFFD9542B);
-  static const cobalt = Color(0xFF3A63D8);
+  static final bg = Color(0xFF0D0D0B);
+  static final surface = Color(0xFF181815);
+  static final surface2 = Color(0xFF22221E);
+  static final line = Color(0xFF2E2D28);
+  static final ivory = Color(0xFFEDE8DD);
+  static final muted = Color(0xFF8C887E);
+  static final accent = Color(0xFFD9542B);
+  static final cobalt = Color(0xFF3A63D8);
 }
 
-const String serif = 'Georgia';
-const String mono = 'Menlo';
+final String serif = 'Georgia';
+final String mono = 'Menlo';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
+  await lang.load();
   await store.load();
   await aiSettings.load();
-  runApp(const MonolitApp());
+  runApp(MonolitApp());
 }
 
 class MonolitApp extends StatelessWidget {
-  const MonolitApp({super.key});
+  MonolitApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final scheme = const ColorScheme.dark(
+    final scheme = ColorScheme.dark(
       primary: C.accent,
       onPrimary: C.ivory,
       secondary: C.cobalt,
@@ -45,7 +47,9 @@ class MonolitApp extends StatelessWidget {
       surface: C.surface,
       onSurface: C.ivory,
     );
-    return MaterialApp(
+    return ListenableBuilder(
+      listenable: lang,
+      builder: (_, __) => MaterialApp(
       title: 'Monolit',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -54,29 +58,30 @@ class MonolitApp extends StatelessWidget {
         colorScheme: scheme,
         scaffoldBackgroundColor: C.bg,
         dividerColor: C.line,
-        snackBarTheme: const SnackBarThemeData(
+        snackBarTheme: SnackBarThemeData(
           backgroundColor: C.ivory,
           contentTextStyle: TextStyle(color: C.bg, fontWeight: FontWeight.w600),
           behavior: SnackBarBehavior.floating,
         ),
-        navigationBarTheme: const NavigationBarThemeData(
+        navigationBarTheme: NavigationBarThemeData(
           backgroundColor: C.surface,
           indicatorColor: C.surface2,
         ),
-        sliderTheme: const SliderThemeData(
+        sliderTheme: SliderThemeData(
           activeTrackColor: C.accent,
           inactiveTrackColor: C.line,
           thumbColor: C.ivory,
           overlayColor: Color(0x33D9542B),
         ),
       ),
-      home: const RootPage(),
+      home: RootPage(),
+    ),
     );
   }
 }
 
 class RootPage extends StatefulWidget {
-  const RootPage({super.key});
+  RootPage({super.key});
 
   @override
   State<RootPage> createState() => _RootPageState();
@@ -90,7 +95,7 @@ class _RootPageState extends State<RootPage> {
     return Scaffold(
       body: IndexedStack(
         index: _index,
-        children: const [IdeaPage(), RandomPage(), GeneratorPage(), SavedPage()],
+        children: [IdeaPage(), RandomPage(), GeneratorPage(), SavedPage()],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
@@ -99,26 +104,26 @@ class _RootPageState extends State<RootPage> {
           HapticFeedback.selectionClick();
           setState(() => _index = i);
         },
-        destinations: const [
+        destinations: [
           NavigationDestination(
             icon: Icon(Icons.lightbulb_outline),
             selectedIcon: Icon(Icons.lightbulb, color: C.accent),
-            label: 'Nápad',
+            label: t('Nápad', 'Idea'),
           ),
           NavigationDestination(
             icon: Icon(Icons.casino_outlined),
             selectedIcon: Icon(Icons.casino, color: C.accent),
-            label: 'Náhodný',
+            label: t('Náhodný', 'Random'),
           ),
           NavigationDestination(
             icon: Icon(Icons.auto_awesome_outlined),
             selectedIcon: Icon(Icons.auto_awesome, color: C.accent),
-            label: 'Připravené',
+            label: t('Připravené', 'Presets'),
           ),
           NavigationDestination(
             icon: Icon(Icons.bookmark_border),
             selectedIcon: Icon(Icons.bookmark, color: C.accent),
-            label: 'Uložené',
+            label: t('Uložené', 'Saved'),
           ),
         ],
       ),
@@ -135,7 +140,7 @@ void showToast(BuildContext context, String text) {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
       content: Text(text),
-      duration: const Duration(milliseconds: 1400),
+      duration: Duration(milliseconds: 1400),
     ));
 }
 
@@ -149,7 +154,7 @@ Future<void> copyPrompt(BuildContext context, String text,
     scene: scene,
     createdAt: DateTime.now().millisecondsSinceEpoch,
   ));
-  if (context.mounted) showToast(context, 'Zkopírováno');
+  if (context.mounted) showToast(context, t('Zkopírováno', 'Copied'));
 }
 
 Future<void> openTarget(BuildContext context, Target target) async {
@@ -157,7 +162,7 @@ Future<void> openTarget(BuildContext context, Target target) async {
     Uri.parse(target.openUrl),
     mode: LaunchMode.externalApplication,
   );
-  if (!ok && context.mounted) showToast(context, 'Nepodařilo se otevřít ${target.label}');
+  if (!ok && context.mounted) showToast(context, t('Nepodařilo se otevřít ${target.label}', 'Could not open ${target.label}'));
 }
 
 ButtonStyle segmentedStyle() => ButtonStyle(
@@ -167,7 +172,7 @@ ButtonStyle segmentedStyle() => ButtonStyle(
       foregroundColor: WidgetStateProperty.resolveWith(
         (st) => st.contains(WidgetState.selected) ? C.bg : C.ivory,
       ),
-      side: const WidgetStatePropertyAll(BorderSide(color: C.line)),
+      side: WidgetStatePropertyAll(BorderSide(color: C.line)),
     );
 
 /// Karta s hotovým promptem: kopírovat, otevřít v aplikaci, uložit.
@@ -175,7 +180,7 @@ class PromptCard extends StatefulWidget {
   final String prompt;
   final Target target;
   final String sceneLabel;
-  const PromptCard({super.key, required this.prompt, required this.target, required this.sceneLabel});
+  PromptCard({super.key, required this.prompt, required this.target, required this.sceneLabel});
 
   @override
   State<PromptCard> createState() => _PromptCardState();
@@ -203,49 +208,49 @@ class _PromptCardState extends State<PromptCard> {
     final isFav = store.isFavorite(widget.prompt);
     final mj = widget.target == Target.midjourney;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: EdgeInsets.symmetric(horizontal: 20),
       child: Container(
         decoration: BoxDecoration(
           color: C.surface,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: C.line),
         ),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SelectableText(
               widget.prompt,
-              style: const TextStyle(fontFamily: mono, fontSize: 13, height: 1.5, color: C.ivory),
+              style: TextStyle(fontFamily: mono, fontSize: 13, height: 1.5, color: C.ivory),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             Row(
               children: [
                 Expanded(
                   child: FilledButton.icon(
                     onPressed: () => copyPrompt(context, widget.prompt,
                         target: widget.target, scene: widget.sceneLabel),
-                    icon: const Icon(Icons.copy, size: 18),
-                    label: const Text('Kopírovat'),
+                    icon: Icon(Icons.copy, size: 18),
+                    label: Text(t('Kopírovat', 'Copy')),
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: C.ivory,
-                      side: const BorderSide(color: C.line),
+                      side: BorderSide(color: C.line),
                     ),
                     onPressed: () async {
                       await copyPrompt(context, widget.prompt,
                           target: widget.target, scene: widget.sceneLabel);
                       if (context.mounted) await openTarget(context, widget.target);
                     },
-                    icon: const Icon(Icons.open_in_new, size: 18),
-                    label: Text(mj ? 'Do MJ' : 'Do Gemini'),
+                    icon: Icon(Icons.open_in_new, size: 18),
+                    label: Text(mj ? t('Do MJ', 'To MJ') : t('Do Gemini', 'To Gemini')),
                   ),
                 ),
-                const SizedBox(width: 4),
+                SizedBox(width: 4),
                 IconButton(
                   onPressed: () {
                     HapticFeedback.selectionClick();
@@ -255,7 +260,7 @@ class _PromptCardState extends State<PromptCard> {
                       scene: widget.sceneLabel,
                       createdAt: DateTime.now().millisecondsSinceEpoch,
                     ));
-                    showToast(context, isFav ? 'Odebráno z oblíbených' : 'Uloženo do oblíbených');
+                    showToast(context, isFav ? t('Odebráno z oblíbených', 'Removed from favorites') : t('Uloženo do oblíbených', 'Saved to favorites'));
                   },
                   icon: Icon(isFav ? Icons.bookmark : Icons.bookmark_border,
                       color: isFav ? C.accent : C.ivory),
@@ -272,24 +277,24 @@ class _PromptCardState extends State<PromptCard> {
 class SectionLabel extends StatelessWidget {
   final String text;
   final Widget? trailing;
-  const SectionLabel(this.text, {super.key, this.trailing});
+  SectionLabel(this.text, {super.key, this.trailing});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 26, 20, 10),
+      padding: EdgeInsets.fromLTRB(20, 26, 20, 10),
       child: Row(
         children: [
           Text(
             text.toUpperCase(),
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: mono,
               fontSize: 11,
               letterSpacing: 2,
               color: C.accent,
             ),
           ),
-          const Spacer(),
+          Spacer(),
           if (trailing != null) trailing!,
         ],
       ),
@@ -299,22 +304,22 @@ class SectionLabel extends StatelessWidget {
 
 InputDecoration fieldDecoration(String hint) => InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: C.muted, fontSize: 14),
+      hintStyle: TextStyle(color: C.muted, fontSize: 14),
       filled: true,
       fillColor: C.surface,
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: C.line),
+        borderSide: BorderSide(color: C.line),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: C.line),
+        borderSide: BorderSide(color: C.line),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: C.accent),
+        borderSide: BorderSide(color: C.accent),
       ),
     );
 
@@ -323,7 +328,7 @@ InputDecoration fieldDecoration(String hint) => InputDecoration(
 // ---------------------------------------------------------------------------
 
 class GeneratorPage extends StatefulWidget {
-  const GeneratorPage({super.key});
+  GeneratorPage({super.key});
 
   @override
   State<GeneratorPage> createState() => _GeneratorPageState();
@@ -382,7 +387,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
       isScrollControlled: true,
       backgroundColor: C.surface,
       showDragHandle: true,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       builder: (ctx) {
@@ -396,21 +401,21 @@ class _GeneratorPageState extends State<GeneratorPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                  padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
                   child: Text(
                     def.label,
-                    style: const TextStyle(fontFamily: serif, fontSize: 24, color: C.ivory),
+                    style: TextStyle(fontFamily: serif, fontSize: 24, color: C.ivory),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
                   child: TextField(
                     controller: ctrl,
                     textInputAction: TextInputAction.done,
-                    style: const TextStyle(color: C.ivory),
-                    decoration: fieldDecoration('Vlastní text (anglicky)').copyWith(
+                    style: TextStyle(color: C.ivory),
+                    decoration: fieldDecoration(t('Vlastní text (anglicky)', 'Your own text (in English)')).copyWith(
                       suffixIcon: IconButton(
-                        icon: const Icon(Icons.check, color: C.accent),
+                        icon: Icon(Icons.check, color: C.accent),
                         onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
                       ),
                     ),
@@ -420,9 +425,9 @@ class _GeneratorPageState extends State<GeneratorPage> {
                 Flexible(
                   child: ListView.separated(
                     shrinkWrap: true,
-                    padding: const EdgeInsets.fromLTRB(8, 4, 8, 24),
+                    padding: EdgeInsets.fromLTRB(8, 4, 8, 24),
                     itemCount: pool.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1, color: C.line, indent: 12, endIndent: 12),
+                    separatorBuilder: (_, __) => Divider(height: 1, color: C.line, indent: 12, endIndent: 12),
                     itemBuilder: (_, i) {
                       final o = pool[i];
                       final selected = o == current;
@@ -436,7 +441,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
                             color: selected ? C.ivory : C.ivory.withAlpha(200),
                           ),
                         ),
-                        trailing: selected ? const Icon(Icons.check, color: C.accent, size: 20) : null,
+                        trailing: selected ? Icon(Icons.check, color: C.accent, size: 20) : null,
                       );
                     },
                   ),
@@ -461,14 +466,14 @@ class _GeneratorPageState extends State<GeneratorPage> {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 40),
+        padding: EdgeInsets.only(bottom: 40),
         children: [
           // Hlavička
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 12, 4),
+            padding: EdgeInsets.fromLTRB(20, 18, 12, 4),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -478,26 +483,26 @@ class _GeneratorPageState extends State<GeneratorPage> {
                       ),
                       SizedBox(height: 2),
                       Text(
-                        'generátor promptů · surreálné monumenty',
+                        t('generátor promptů · surreálné monumenty', 'prompt generator · surreal monuments'),
                         style: TextStyle(fontFamily: mono, fontSize: 11, color: C.muted),
                       ),
                     ],
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Série ve stejném stylu',
+                  tooltip: t('Série ve stejném stylu', 'Series in one style'),
                   onPressed: () {
                     final st = cloneState(s)..sceneId = s.sceneId;
                     Navigator.of(context).push(MaterialPageRoute(
                       builder: (_) => SeriesPage(from: st, target: s.target),
                     ));
                   },
-                  icon: const Icon(Icons.collections_outlined, color: C.ivory),
+                  icon: Icon(Icons.collections_outlined, color: C.ivory),
                 ),
                 IconButton.filledTonal(
                   onPressed: _shuffle,
-                  icon: const Icon(Icons.casino_outlined),
-                  tooltip: 'Zamíchat',
+                  icon: Icon(Icons.casino_outlined),
+                  tooltip: t('Zamíchat', 'Shuffle'),
                 ),
               ],
             ),
@@ -505,7 +510,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
 
           // Cíl
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+            padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
             child: SegmentedButton<Target>(
               showSelectedIcon: false,
               style: ButtonStyle(
@@ -515,9 +520,9 @@ class _GeneratorPageState extends State<GeneratorPage> {
                 foregroundColor: WidgetStateProperty.resolveWith(
                   (st) => st.contains(WidgetState.selected) ? C.bg : C.ivory,
                 ),
-                side: const WidgetStatePropertyAll(BorderSide(color: C.line)),
+                side: WidgetStatePropertyAll(BorderSide(color: C.line)),
               ),
-              segments: const [
+              segments: [
                 ButtonSegment(value: Target.midjourney, label: Text('Midjourney')),
                 ButtonSegment(value: Target.nanoBanana, label: Text('Nano Banana')),
               ],
@@ -530,28 +535,28 @@ class _GeneratorPageState extends State<GeneratorPage> {
           ),
           if (!mj)
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+              padding: EdgeInsets.fromLTRB(8, 6, 8, 0),
               child: SwitchListTile(
                 value: s.editMode,
                 activeTrackColor: C.accent,
                 onChanged: (v) => setState(() => s.editMode = v),
-                title: const Text('Úprava vlastní fotky', style: TextStyle(color: C.ivory)),
-                subtitle: const Text(
-                  'Nahraješ svou fotku do Gemini a prompt do ní přidá monument.',
+                title: Text(t('Úprava vlastní fotky', 'Edit my own photo'), style: TextStyle(color: C.ivory)),
+                subtitle: Text(
+                  t('Nahraješ svou fotku do Gemini a prompt do ní přidá monument.', 'You upload your own photo to Gemini and the prompt adds a monument to it.'),
                   style: TextStyle(color: C.muted, fontSize: 12),
                 ),
               ),
             ),
 
           // Scény
-          const SectionLabel('Scéna'),
+          SectionLabel(t('Scéna', 'Scene')),
           SizedBox(
             height: 40,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: EdgeInsets.symmetric(horizontal: 20),
               itemCount: scenes.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              separatorBuilder: (_, __) => SizedBox(width: 8),
               itemBuilder: (_, i) {
                 final sc = scenes[i];
                 final sel = sc.id == s.sceneId;
@@ -563,61 +568,61 @@ class _GeneratorPageState extends State<GeneratorPage> {
                   labelStyle: TextStyle(color: sel ? C.bg : C.ivory, fontSize: 13),
                   selectedColor: C.ivory,
                   backgroundColor: C.surface,
-                  side: const BorderSide(color: C.line),
+                  side: BorderSide(color: C.line),
                   onSelected: (_) => _setScene(sc.id),
                 );
               },
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-            child: Text(s.scene.hint, style: const TextStyle(color: C.muted, fontSize: 13)),
+            padding: EdgeInsets.fromLTRB(20, 10, 20, 0),
+            child: Text(s.scene.hint, style: TextStyle(color: C.muted, fontSize: 13)),
           ),
 
           // Prompt
-          const SectionLabel('Prompt'),
+          SectionLabel('Prompt'),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: EdgeInsets.symmetric(horizontal: 20),
             child: Container(
               decoration: BoxDecoration(
                 color: C.surface,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: C.line),
               ),
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SelectableText(
                     prompt,
-                    style: const TextStyle(fontFamily: mono, fontSize: 13, height: 1.5, color: C.ivory),
+                    style: TextStyle(fontFamily: mono, fontSize: 13, height: 1.5, color: C.ivory),
                   ),
-                  const SizedBox(height: 14),
+                  SizedBox(height: 14),
                   Row(
                     children: [
                       Expanded(
                         child: FilledButton.icon(
                           onPressed: () => copyPrompt(context, prompt, target: s.target, scene: s.scene.name),
-                          icon: const Icon(Icons.copy, size: 18),
-                          label: const Text('Kopírovat'),
+                          icon: Icon(Icons.copy, size: 18),
+                          label: Text(t('Kopírovat', 'Copy')),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: 8),
                       Expanded(
                         child: OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
                             foregroundColor: C.ivory,
-                            side: const BorderSide(color: C.line),
+                            side: BorderSide(color: C.line),
                           ),
                           onPressed: () async {
                             await copyPrompt(context, prompt, target: s.target, scene: s.scene.name);
                             if (context.mounted) await openTarget(context, s.target);
                           },
-                          icon: const Icon(Icons.open_in_new, size: 18),
-                          label: Text(mj ? 'Do MJ' : 'Do Gemini'),
+                          icon: Icon(Icons.open_in_new, size: 18),
+                          label: Text(mj ? t('Do MJ', 'To MJ') : t('Do Gemini', 'To Gemini')),
                         ),
                       ),
-                      const SizedBox(width: 4),
+                      SizedBox(width: 4),
                       IconButton(
                         onPressed: () {
                           HapticFeedback.selectionClick();
@@ -627,7 +632,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
                             scene: s.scene.name,
                             createdAt: DateTime.now().millisecondsSinceEpoch,
                           ));
-                          showToast(context, isFav ? 'Odebráno z oblíbených' : 'Uloženo do oblíbených');
+                          showToast(context, isFav ? t('Odebráno z oblíbených', 'Removed from favorites') : t('Uloženo do oblíbených', 'Saved to favorites'));
                         },
                         icon: Icon(isFav ? Icons.bookmark : Icons.bookmark_border,
                             color: isFav ? C.accent : C.ivory),
@@ -641,32 +646,32 @@ class _GeneratorPageState extends State<GeneratorPage> {
 
           // Složky
           SectionLabel(
-            'Složky promptu',
+            t('Složky promptu', 'Prompt parts'),
             trailing: Text(
-              'zámek = nemíchat',
+              t('zámek = nemíchat', 'lock = keep'),
               style: TextStyle(fontFamily: mono, fontSize: 10, color: C.muted.withAlpha(180)),
             ),
           ),
           for (final key in s.visibleKeys) _slotTile(slotByKey(key)),
 
           // Doplněk
-          const SectionLabel('Vlastní doplněk'),
+          SectionLabel(t('Vlastní doplněk', 'Your own addition')),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: EdgeInsets.symmetric(horizontal: 20),
             child: TextField(
               controller: _extra,
               maxLines: 2,
               minLines: 1,
-              style: const TextStyle(color: C.ivory),
-              decoration: fieldDecoration('např. reflection in a still pond (anglicky)'),
+              style: TextStyle(color: C.ivory),
+              decoration: fieldDecoration(t('např. reflection in a still pond (anglicky)', 'e.g. reflection in a still pond')),
               onChanged: (t) => setState(() => s.extra = t),
             ),
           ),
 
           // Parametry
-          const SectionLabel('Poměr stran'),
+          SectionLabel(t('Poměr stran', 'Aspect ratio')),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: EdgeInsets.symmetric(horizontal: 20),
             child: Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -678,7 +683,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
                     showCheckmark: false,
                     selectedColor: C.ivory,
                     backgroundColor: C.surface,
-                    side: const BorderSide(color: C.line),
+                    side: BorderSide(color: C.line),
                     labelStyle: TextStyle(
                       fontFamily: mono,
                       fontSize: 13,
@@ -690,23 +695,23 @@ class _GeneratorPageState extends State<GeneratorPage> {
             ),
           ),
           if (mj) ..._midjourneyParams(),
-          SectionLabel(mj ? 'Vynechat (--no)' : 'Čemu se vyhnout'),
+          SectionLabel(mj ? t('Vynechat (--no)', 'Leave out (--no)') : t('Čemu se vyhnout', 'What to avoid')),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: EdgeInsets.symmetric(horizontal: 20),
             child: TextField(
               controller: _avoid,
-              style: const TextStyle(color: C.ivory),
+              style: TextStyle(color: C.ivory),
               decoration: fieldDecoration('text, watermark, logo'),
               onChanged: (t) => setState(() => s.avoid = t),
             ),
           ),
 
           // Tipy
-          const SectionLabel('Tipy'),
+          SectionLabel(t('Tipy', 'Tips')),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: EdgeInsets.symmetric(horizontal: 20),
             child: Container(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: C.surface,
                 borderRadius: BorderRadius.circular(16),
@@ -714,11 +719,11 @@ class _GeneratorPageState extends State<GeneratorPage> {
               ),
               child: Text(
                 mj
-                    ? 'Nahraj své oblíbené obrázky do Midjourney jako moodboard nebo vlož odkaz na jeden z nich do pole Style reference. Styl se pak drží napříč všemi prompty. Stylize kolem 100 až 300 drží fotku věrnou, vyšší hodnoty přidávají umělecký výraz.'
+                    ? t('Nahraj své oblíbené obrázky do Midjourney jako moodboard nebo vlož odkaz na jeden z nich do pole Style reference. Styl se pak drží napříč všemi prompty. Stylize kolem 100 až 300 drží fotku věrnou, vyšší hodnoty přidávají umělecký výraz.', 'Upload your favorite images to Midjourney as a moodboard or paste a link to one of them into Style reference. The style then holds across all prompts. Stylize around 100 to 300 keeps the photo faithful, higher values add artistic expression.')
                     : s.editMode
-                        ? 'V Gemini nejdřív nahraj svou fotku (louka, hory, pobřeží) a až potom vlož prompt. Nejlépe fungují fotky s volným prostorem a jasným sluncem. Když se výsledek nelíbí, napiš jen krátkou opravu, třeba: make it twice as big.'
-                        : 'Do Gemini můžeš přidat i 1 až 3 obrázky jako vzor stylu a napsat: match the style of the attached images. Když něco nesedí, uprav to dalším krátkým příkazem místo nového promptu.',
-                style: const TextStyle(color: C.muted, fontSize: 13, height: 1.45),
+                        ? t('V Gemini nejdřív nahraj svou fotku (louka, hory, pobřeží) a až potom vlož prompt. Nejlépe fungují fotky s volným prostorem a jasným sluncem. Když se výsledek nelíbí, napiš jen krátkou opravu, třeba: make it twice as big.', 'In Gemini, upload your photo first (meadow, mountains, coast) and only then paste the prompt. Photos with open space and clear sun work best. If you do not like the result, just write a short fix, for example: make it twice as big.')
+                        : t('Do Gemini můžeš přidat i 1 až 3 obrázky jako vzor stylu a napsat: match the style of the attached images. Když něco nesedí, uprav to dalším krátkým příkazem místo nového promptu.', 'You can also add 1 to 3 images to Gemini as a style sample and write: match the style of the attached images. If something is off, fix it with another short instruction instead of a new prompt.'),
+                style: TextStyle(color: C.muted, fontSize: 13, height: 1.45),
               ),
             ),
           ),
@@ -731,7 +736,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
     final value = s.values[def.key] ?? '';
     final locked = s.locked.contains(def.key);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
       child: Material(
         color: C.surface,
         borderRadius: BorderRadius.circular(14),
@@ -743,25 +748,25 @@ class _GeneratorPageState extends State<GeneratorPage> {
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: locked ? C.accent.withAlpha(140) : C.line),
             ),
-            padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
+            padding: EdgeInsets.fromLTRB(14, 10, 4, 10),
             child: Row(
               children: [
                 Icon(def.icon, size: 20, color: C.muted),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         def.label,
-                        style: const TextStyle(fontFamily: mono, fontSize: 10, letterSpacing: 1, color: C.muted),
+                        style: TextStyle(fontFamily: mono, fontSize: 10, letterSpacing: 1, color: C.muted),
                       ),
-                      const SizedBox(height: 3),
+                      SizedBox(height: 3),
                       Text(
                         value,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 14, height: 1.3, color: C.ivory),
+                        style: TextStyle(fontSize: 14, height: 1.3, color: C.ivory),
                       ),
                     ],
                   ),
@@ -792,7 +797,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
                           HapticFeedback.selectionClick();
                           setState(() => rollOne(s, def.key));
                         },
-                  icon: const Icon(Icons.refresh, size: 20),
+                  icon: Icon(Icons.refresh, size: 20),
                   color: C.ivory,
                   disabledColor: C.line,
                 ),
@@ -805,11 +810,11 @@ class _GeneratorPageState extends State<GeneratorPage> {
   }
 
   List<Widget> _midjourneyParams() {
-    const versions = {'': 'výchozí', '8': 'V8', '7': 'V7'};
+    final versions = {'': t('výchozí', 'default'), '8': 'V8', '7': 'V7'};
     return [
-      const SectionLabel('Verze'),
+      SectionLabel(t('Verze', 'Version')),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: EdgeInsets.symmetric(horizontal: 20),
         child: Wrap(
           spacing: 8,
           children: [
@@ -820,7 +825,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
                 showCheckmark: false,
                 selectedColor: C.ivory,
                 backgroundColor: C.surface,
-                side: const BorderSide(color: C.line),
+                side: BorderSide(color: C.line),
                 labelStyle: TextStyle(fontSize: 13, color: s.version == e.key ? C.bg : C.ivory),
                 onSelected: (_) => setState(() => s.version = e.key),
               ),
@@ -828,26 +833,26 @@ class _GeneratorPageState extends State<GeneratorPage> {
         ),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+        padding: EdgeInsets.fromLTRB(8, 8, 8, 0),
         child: SwitchListTile(
           value: s.raw,
           activeTrackColor: C.accent,
           onChanged: (v) => setState(() => s.raw = v),
-          title: const Text('Style raw', style: TextStyle(color: C.ivory)),
-          subtitle: const Text('Víc fotografický, méně „midjourney“ vzhled',
+          title: Text('Style raw', style: TextStyle(color: C.ivory)),
+          subtitle: Text(t('Víc fotografický, méně „midjourney“ vzhled', 'More photographic, less of the Midjourney look'),
               style: TextStyle(color: C.muted, fontSize: 12)),
         ),
       ),
       _sliderRow('Stylize', s.stylize, 1000, 40, (v) => s.stylize = v),
       _sliderRow('Chaos', s.chaos, 100, 20, (v) => s.chaos = v),
       _sliderRow('Weird', s.weird, 1000, 20, (v) => s.weird = v),
-      const SectionLabel('Style reference (--sref)'),
+      SectionLabel('Style reference (--sref)'),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: EdgeInsets.symmetric(horizontal: 20),
         child: TextField(
           controller: _sref,
-          style: const TextStyle(color: C.ivory, fontFamily: mono, fontSize: 13),
-          decoration: fieldDecoration('odkaz na obrázek nebo číselný kód stylu'),
+          style: TextStyle(color: C.ivory, fontFamily: mono, fontSize: 13),
+          decoration: fieldDecoration(t('odkaz na obrázek nebo číselný kód stylu', 'image link or numeric style code')),
           onChanged: (t) => setState(() => s.sref = t),
         ),
       ),
@@ -856,12 +861,12 @@ class _GeneratorPageState extends State<GeneratorPage> {
 
   Widget _sliderRow(String label, int value, int max, int divisions, void Function(int) set) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
+      padding: EdgeInsets.fromLTRB(20, 12, 12, 0),
       child: Row(
         children: [
           SizedBox(
             width: 70,
-            child: Text(label, style: const TextStyle(color: C.ivory, fontSize: 14)),
+            child: Text(label, style: TextStyle(color: C.ivory, fontSize: 14)),
           ),
           Expanded(
             child: Slider(
@@ -877,7 +882,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
             child: Text(
               '$value',
               textAlign: TextAlign.right,
-              style: const TextStyle(fontFamily: mono, fontSize: 13, color: C.muted),
+              style: TextStyle(fontFamily: mono, fontSize: 13, color: C.muted),
             ),
           ),
         ],
@@ -891,7 +896,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
 // ---------------------------------------------------------------------------
 
 class SavedPage extends StatefulWidget {
-  const SavedPage({super.key});
+  SavedPage({super.key});
 
   @override
   State<SavedPage> createState() => _SavedPageState();
@@ -932,12 +937,12 @@ class _SavedPageState extends State<SavedPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 12, 0),
+            padding: EdgeInsets.fromLTRB(20, 18, 12, 0),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Uložené',
+                    t('Uložené', 'Saved'),
                     style: TextStyle(fontFamily: serif, fontSize: 30, color: C.ivory),
                   ),
                 ),
@@ -948,23 +953,23 @@ class _SavedPageState extends State<SavedPage> {
                         context: context,
                         builder: (ctx) => AlertDialog(
                           backgroundColor: C.surface,
-                          title: const Text('Smazat historii?'),
-                          content: const Text('Oblíbené prompty zůstanou.'),
+                          title: Text(t('Smazat historii?', 'Clear history?')),
+                          content: Text(t('Oblíbené prompty zůstanou.', 'Your favorites will stay.')),
                           actions: [
-                            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Zrušit')),
-                            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Smazat')),
+                            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t('Zrušit', 'Cancel'))),
+                            TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t('Smazat', 'Delete'))),
                           ],
                         ),
                       );
                       if (ok == true) await store.clearHistory();
                     },
-                    child: const Text('Smazat vše'),
+                    child: Text(t('Smazat vše', 'Clear all')),
                   ),
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+            padding: EdgeInsets.fromLTRB(20, 14, 20, 6),
             child: SegmentedButton<bool>(
               showSelectedIcon: false,
               style: ButtonStyle(
@@ -974,11 +979,11 @@ class _SavedPageState extends State<SavedPage> {
                 foregroundColor: WidgetStateProperty.resolveWith(
                   (st) => st.contains(WidgetState.selected) ? C.bg : C.ivory,
                 ),
-                side: const WidgetStatePropertyAll(BorderSide(color: C.line)),
+                side: WidgetStatePropertyAll(BorderSide(color: C.line)),
               ),
               segments: [
-                ButtonSegment(value: false, label: Text('Oblíbené (${store.favorites.length})')),
-                ButtonSegment(value: true, label: Text('Historie (${store.history.length})')),
+                ButtonSegment(value: false, label: Text(t('Oblíbené (${store.favorites.length})', 'Favorites (${store.favorites.length})'))),
+                ButtonSegment(value: true, label: Text(t('Historie (${store.history.length})', 'History (${store.history.length})'))),
               ],
               selected: {_showHistory},
               onSelectionChanged: (v) => setState(() => _showHistory = v.first),
@@ -988,18 +993,18 @@ class _SavedPageState extends State<SavedPage> {
             child: items.isEmpty
                 ? Center(
                     child: Padding(
-                      padding: const EdgeInsets.all(40),
+                      padding: EdgeInsets.all(40),
                       child: Text(
                         _showHistory
-                            ? 'Zkopírované prompty se objeví tady.'
-                            : 'Ulož prompt záložkou v generátoru.',
+                            ? t('Zkopírované prompty se objeví tady.', 'Copied prompts will appear here.')
+                            : t('Ulož prompt záložkou v generátoru.', 'Save a prompt with the bookmark in the generator.'),
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: C.muted),
+                        style: TextStyle(color: C.muted),
                       ),
                     ),
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
+                    padding: EdgeInsets.fromLTRB(20, 8, 20, 30),
                     itemCount: items.length,
                     itemBuilder: (_, i) {
                       final p = items[i];
@@ -1009,13 +1014,13 @@ class _SavedPageState extends State<SavedPage> {
                         direction: DismissDirection.endToStart,
                         background: Container(
                           alignment: Alignment.centerRight,
-                          padding: const EdgeInsets.only(right: 24),
-                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: EdgeInsets.only(right: 24),
+                          margin: EdgeInsets.only(bottom: 10),
                           decoration: BoxDecoration(
                             color: C.accent,
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          child: const Icon(Icons.delete_outline, color: C.ivory),
+                          child: Icon(Icons.delete_outline, color: C.ivory),
                         ),
                         onDismissed: (_) {
                           if (_showHistory) {
@@ -1025,7 +1030,7 @@ class _SavedPageState extends State<SavedPage> {
                           }
                         },
                         child: Container(
-                          margin: const EdgeInsets.only(bottom: 10),
+                          margin: EdgeInsets.only(bottom: 10),
                           decoration: BoxDecoration(
                             color: C.surface,
                             borderRadius: BorderRadius.circular(16),
@@ -1035,21 +1040,21 @@ class _SavedPageState extends State<SavedPage> {
                             borderRadius: BorderRadius.circular(16),
                             onTap: () => copyPrompt(context, p.text, target: target, scene: p.scene),
                             child: Padding(
-                              padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+                              padding: EdgeInsets.fromLTRB(14, 12, 6, 12),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
                                     children: [
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                         decoration: BoxDecoration(
                                           color: target == Target.midjourney ? C.cobalt : C.accent,
                                           borderRadius: BorderRadius.circular(6),
                                         ),
                                         child: Text(
                                           target == Target.midjourney ? 'MJ' : 'NB',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontFamily: mono,
                                             fontSize: 10,
                                             color: C.ivory,
@@ -1057,32 +1062,32 @@ class _SavedPageState extends State<SavedPage> {
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
+                                      SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
                                           '${p.scene}  ·  ${_date(p.createdAt)}',
-                                          style: const TextStyle(fontFamily: mono, fontSize: 11, color: C.muted),
+                                          style: TextStyle(fontFamily: mono, fontSize: 11, color: C.muted),
                                         ),
                                       ),
                                       IconButton(
                                         visualDensity: VisualDensity.compact,
-                                        tooltip: 'Otevřít',
+                                        tooltip: t('Otevřít', 'Open'),
                                         onPressed: () async {
                                           await copyPrompt(context, p.text, target: target, scene: p.scene);
                                           if (context.mounted) await openTarget(context, target);
                                         },
-                                        icon: const Icon(Icons.open_in_new, size: 18, color: C.muted),
+                                        icon: Icon(Icons.open_in_new, size: 18, color: C.muted),
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 6),
+                                  SizedBox(height: 6),
                                   Padding(
-                                    padding: const EdgeInsets.only(right: 8),
+                                    padding: EdgeInsets.only(right: 8),
                                     child: Text(
                                       p.text,
                                       maxLines: 6,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(fontSize: 13, height: 1.45, color: C.ivory),
+                                      style: TextStyle(fontSize: 13, height: 1.45, color: C.ivory),
                                     ),
                                   ),
                                 ],

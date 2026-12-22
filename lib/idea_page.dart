@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'i18n.dart';
 import 'ai.dart';
 import 'builder.dart';
 import 'main.dart';
@@ -11,7 +12,7 @@ import 'voice.dart';
 enum _Stage { input, questions, result }
 
 class IdeaPage extends StatefulWidget {
-  const IdeaPage({super.key});
+  IdeaPage({super.key});
 
   @override
   State<IdeaPage> createState() => _IdeaPageState();
@@ -74,14 +75,14 @@ class _IdeaPageState extends State<IdeaPage> {
     } on AiException catch (e) {
       _error = e.message;
     } catch (e) {
-      _error = 'Něco se pokazilo: $e';
+      _error = t('Něco se pokazilo: $e', 'Something went wrong: $e');
     }
     if (mounted) setState(() => _busy = false);
   }
 
   void _expand() {
     if (_idea.text.trim().isEmpty) {
-      showToast(context, 'Napiš nebo nadiktuj nápad');
+      showToast(context, t('Napiš nebo nadiktuj nápad', 'Type or dictate an idea'));
       return;
     }
     _run(() async {
@@ -173,7 +174,7 @@ class _IdeaPageState extends State<IdeaPage> {
       child: Stack(
         children: [
           ListView(
-            padding: const EdgeInsets.only(bottom: 60),
+            padding: EdgeInsets.only(bottom: 60),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: [
               _header(),
@@ -183,15 +184,15 @@ class _IdeaPageState extends State<IdeaPage> {
               if (_stage == _Stage.result) ..._resultStage(),
               if (_error != null)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                  padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
                   child: Container(
-                    padding: const EdgeInsets.all(14),
+                    padding: EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: C.accent.withAlpha(30),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: C.accent.withAlpha(120)),
                     ),
-                    child: Text(_error!, style: const TextStyle(color: C.ivory, fontSize: 13)),
+                    child: Text(_error!, style: TextStyle(color: C.ivory, fontSize: 13)),
                   ),
                 ),
             ],
@@ -204,15 +205,15 @@ class _IdeaPageState extends State<IdeaPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const SizedBox(
+                    SizedBox(
                       width: 34,
                       height: 34,
                       child: CircularProgressIndicator(strokeWidth: 2.5, color: C.accent),
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                     Text(
-                      _stage == _Stage.input ? 'Rozvádím nápad…' : 'Píšu prompt…',
-                      style: const TextStyle(fontFamily: mono, fontSize: 12, color: C.muted),
+                      _stage == _Stage.input ? t('Rozvádím nápad…', 'Developing the idea…') : t('Píšu prompt…', 'Writing the prompt…'),
+                      style: TextStyle(fontFamily: mono, fontSize: 12, color: C.muted),
                     ),
                   ],
                 ),
@@ -224,16 +225,16 @@ class _IdeaPageState extends State<IdeaPage> {
   }
 
   Widget _header() {
-    const steps = ['Nápad', 'Otázky', 'Prompt'];
+    final steps = [t('Nápad', 'Idea'), t('Otázky', 'Questions'), 'Prompt'];
     final current = _stage.index;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 18, 8, 4),
+      padding: EdgeInsets.fromLTRB(20, 18, 8, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'MONOLIT',
                   style: TextStyle(fontFamily: serif, fontSize: 30, letterSpacing: 8, color: C.ivory),
@@ -241,25 +242,25 @@ class _IdeaPageState extends State<IdeaPage> {
               ),
               if (_stage != _Stage.input)
                 IconButton(
-                  tooltip: 'Nový nápad',
+                  tooltip: t('Nový nápad', 'New idea'),
                   onPressed: _busy ? null : _reset,
-                  icon: const Icon(Icons.add_circle_outline, color: C.ivory),
+                  icon: Icon(Icons.add_circle_outline, color: C.ivory),
                 ),
               IconButton(
-                tooltip: 'Nastavení AI',
+                tooltip: t('Nastavení AI', 'Settings'),
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const SettingsPage()),
+                  MaterialPageRoute(builder: (_) => SettingsPage()),
                 ),
-                icon: const Icon(Icons.tune, color: C.ivory),
+                icon: Icon(Icons.tune, color: C.ivory),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           Row(
             children: [
               for (var i = 0; i < steps.length; i++) ...[
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: i == current ? C.ivory : Colors.transparent,
                     borderRadius: BorderRadius.circular(20),
@@ -275,7 +276,7 @@ class _IdeaPageState extends State<IdeaPage> {
                   ),
                 ),
                 if (i < steps.length - 1)
-                  Expanded(child: Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: 6), color: C.line)),
+                  Expanded(child: Container(height: 1, margin: EdgeInsets.symmetric(horizontal: 6), color: C.line)),
               ],
             ],
           ),
@@ -286,24 +287,24 @@ class _IdeaPageState extends State<IdeaPage> {
 
   Widget _noKeyBanner() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+      padding: EdgeInsets.fromLTRB(20, 14, 20, 0),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsPage())),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SettingsPage())),
         child: Container(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: C.surface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: C.line),
           ),
-          child: const Row(
+          child: Row(
             children: [
               Icon(Icons.key_outlined, color: C.accent, size: 20),
               SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Bez AI klíče běží jen základní režim. Klepni a vlož klíč od Gemini (zdarma) nebo Claude.',
+                  t('Bez AI klíče běží jen základní režim. Klepni a vlož klíč od Gemini (zdarma) nebo Claude.', 'Without an AI key only the basic mode works. Tap to add a Gemini (free) or Claude key.'),
                   style: TextStyle(color: C.muted, fontSize: 12, height: 1.35),
                 ),
               ),
@@ -319,7 +320,7 @@ class _IdeaPageState extends State<IdeaPage> {
     return SegmentedButton<Target>(
       showSelectedIcon: false,
       style: segmentedStyle(),
-      segments: const [
+      segments: [
         ButtonSegment(value: Target.nanoBanana, label: Text('Nano Banana')),
         ButtonSegment(value: Target.midjourney, label: Text('Midjourney')),
       ],
@@ -337,16 +338,16 @@ class _IdeaPageState extends State<IdeaPage> {
 
   List<Widget> _inputStage() {
     return [
-      const SectionLabel('Tvůj nápad'),
+      SectionLabel(t('Tvůj nápad', 'Your idea')),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: EdgeInsets.symmetric(horizontal: 20),
         child: Container(
           decoration: BoxDecoration(
             color: C.surface,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: C.line),
           ),
-          padding: const EdgeInsets.fromLTRB(16, 6, 10, 12),
+          padding: EdgeInsets.fromLTRB(16, 6, 10, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -354,10 +355,10 @@ class _IdeaPageState extends State<IdeaPage> {
                 controller: _idea,
                 minLines: 4,
                 maxLines: 10,
-                style: const TextStyle(color: C.ivory, fontSize: 16, height: 1.4),
-                decoration: const InputDecoration(
+                style: TextStyle(color: C.ivory, fontSize: 16, height: 1.4),
+                decoration: InputDecoration(
                   border: InputBorder.none,
-                  hintText: 'Třeba: obří spící tvář v Tatrách, u jezera jde malý mnich…',
+                  hintText: t('Třeba: obří spící tvář v Tatrách, u jezera jde malý mnich…', 'For example: a giant sleeping face in the mountains, a small monk walking by the lake…'),
                   hintStyle: TextStyle(color: C.muted, fontSize: 15),
                 ),
                 onChanged: (_) => setState(() {}),
@@ -367,9 +368,9 @@ class _IdeaPageState extends State<IdeaPage> {
                   if (_idea.text.isNotEmpty)
                     TextButton(
                       onPressed: () => setState(() => _idea.clear()),
-                      child: const Text('Smazat', style: TextStyle(color: C.muted)),
+                      child: Text(t('Smazat', 'Delete'), style: TextStyle(color: C.muted)),
                     ),
-                  const Spacer(),
+                  Spacer(),
                   MicButton(
                     controller: _idea,
                     accent: C.accent,
@@ -383,37 +384,37 @@ class _IdeaPageState extends State<IdeaPage> {
           ),
         ),
       ),
-      const Padding(
+      Padding(
         padding: EdgeInsets.fromLTRB(22, 8, 22, 0),
         child: Text(
-          'Klepni na mikrofon a mluv česky. Klidně jen pár slov, zbytek dovymyslíme.',
+          t('Klepni na mikrofon a mluv česky. Klidně jen pár slov, zbytek dovymyslíme.', 'Tap the microphone and speak. A few words are enough, we will work out the rest.'),
           style: TextStyle(color: C.muted, fontSize: 12),
         ),
       ),
-      const SectionLabel('Pro koho'),
-      Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: _targetPicker()),
+      SectionLabel(t('Pro koho', 'For which model')),
+      Padding(padding: EdgeInsets.symmetric(horizontal: 20), child: _targetPicker()),
       if (_target == Target.nanoBanana)
         Padding(
-          padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+          padding: EdgeInsets.fromLTRB(8, 6, 8, 0),
           child: SwitchListTile(
             value: _editMode,
             activeTrackColor: C.accent,
             onChanged: (v) => setState(() => _editMode = v),
-            title: const Text('Úprava vlastní fotky', style: TextStyle(color: C.ivory)),
-            subtitle: const Text('Prompt bude počítat s tím, že do Gemini nahraješ svou fotku.',
+            title: Text(t('Úprava vlastní fotky', 'Edit my own photo'), style: TextStyle(color: C.ivory)),
+            subtitle: Text(t('Prompt bude počítat s tím, že do Gemini nahraješ svou fotku.', 'The prompt will assume you upload your own photo to Gemini.'),
                 style: TextStyle(color: C.muted, fontSize: 12)),
           ),
         ),
-      const SectionLabel('Poměr stran'),
+      SectionLabel(t('Poměr stran', 'Aspect ratio')),
       _arPicker(),
       Padding(
-        padding: const EdgeInsets.fromLTRB(20, 26, 20, 0),
+        padding: EdgeInsets.fromLTRB(20, 26, 20, 0),
         child: SizedBox(
           height: 54,
           child: FilledButton.icon(
             onPressed: _busy ? null : _expand,
-            icon: const Icon(Icons.auto_awesome),
-            label: const Text('Rozvést nápad', style: TextStyle(fontSize: 16)),
+            icon: Icon(Icons.auto_awesome),
+            label: Text(t('Rozvést nápad', 'Develop the idea'), style: TextStyle(fontSize: 16)),
           ),
         ),
       ),
@@ -422,19 +423,19 @@ class _IdeaPageState extends State<IdeaPage> {
 
   Widget _arPicker() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: EdgeInsets.symmetric(horizontal: 20),
       child: Wrap(
         spacing: 8,
         runSpacing: 8,
         children: [
-          for (final ar in const ['3:4', '4:5', '2:3', '9:16', '1:1', '16:9'])
+          for (final ar in ['3:4', '4:5', '2:3', '9:16', '1:1', '16:9'])
             ChoiceChip(
               label: Text(ar),
               selected: _ar == ar,
               showCheckmark: false,
               selectedColor: C.ivory,
               backgroundColor: C.surface,
-              side: const BorderSide(color: C.line),
+              side: BorderSide(color: C.line),
               labelStyle: TextStyle(fontFamily: mono, fontSize: 13, color: _ar == ar ? C.bg : C.ivory),
               onSelected: (_) => setState(() => _ar = ar),
             ),
@@ -448,24 +449,24 @@ class _IdeaPageState extends State<IdeaPage> {
   List<Widget> _questionStage() {
     final d = _draft!;
     return [
-      SectionLabel(d.offline ? 'Základní návrh' : 'Návrh: ${d.title}'),
+      SectionLabel(d.offline ? t('Základní návrh', 'Basic draft') : t('Návrh: ${d.title}', 'Draft: ${d.title}')),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: EdgeInsets.symmetric(horizontal: 20),
         child: TextField(
           controller: _concept,
           minLines: 3,
           maxLines: 12,
-          style: const TextStyle(color: C.ivory, fontSize: 15, height: 1.45),
-          decoration: fieldDecoration('Návrh').copyWith(
-            helperText: 'Návrh můžeš přímo přepsat.',
-            helperStyle: const TextStyle(color: C.muted, fontSize: 11),
+          style: TextStyle(color: C.ivory, fontSize: 15, height: 1.45),
+          decoration: fieldDecoration(t('Návrh', 'Draft')).copyWith(
+            helperText: t('Návrh můžeš přímo přepsat.', 'You can edit the draft directly.'),
+            helperStyle: TextStyle(color: C.muted, fontSize: 11),
           ),
         ),
       ),
       for (var i = 0; i < d.questions.length; i++) _question(i, d.questions[i]),
-      const SectionLabel('Ještě něco dodat?'),
+      SectionLabel(t('Ještě něco dodat?', 'Anything to add?')),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: EdgeInsets.symmetric(horizontal: 20),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -474,11 +475,11 @@ class _IdeaPageState extends State<IdeaPage> {
                 controller: _extra,
                 minLines: 1,
                 maxLines: 4,
-                style: const TextStyle(color: C.ivory),
-                decoration: fieldDecoration('Nepovinné'),
+                style: TextStyle(color: C.ivory),
+                decoration: fieldDecoration(t('Nepovinné', 'Optional')),
               ),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: 10),
             MicButton(
               controller: _extra,
               accent: C.accent,
@@ -490,36 +491,36 @@ class _IdeaPageState extends State<IdeaPage> {
         ),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(20, 26, 20, 0),
+        padding: EdgeInsets.fromLTRB(20, 26, 20, 0),
         child: Row(
           children: [
             OutlinedButton(
               style: OutlinedButton.styleFrom(
                 foregroundColor: C.ivory,
-                side: const BorderSide(color: C.line),
-                minimumSize: const Size(0, 54),
+                side: BorderSide(color: C.line),
+                minimumSize: Size(0, 54),
               ),
               onPressed: _busy ? null : () => setState(() => _stage = _Stage.input),
-              child: const Icon(Icons.arrow_back),
+              child: Icon(Icons.arrow_back),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: 10),
             Expanded(
               child: SizedBox(
                 height: 54,
                 child: FilledButton.icon(
                   onPressed: _busy ? null : _build,
-                  icon: const Icon(Icons.bolt),
-                  label: const Text('Vytvořit prompt', style: TextStyle(fontSize: 16)),
+                  icon: Icon(Icons.bolt),
+                  label: Text(t('Vytvořit prompt', 'Create prompt'), style: TextStyle(fontSize: 16)),
                 ),
               ),
             ),
           ],
         ),
       ),
-      const Padding(
+      Padding(
         padding: EdgeInsets.fromLTRB(22, 8, 22, 0),
         child: Text(
-          'Na otázky nemusíš odpovídat, co vynecháš, vybere AI sama.',
+          t('Na otázky nemusíš odpovídat, co vynecháš, vybere AI sama.', 'You do not have to answer, the AI decides whatever you skip.'),
           style: TextStyle(color: C.muted, fontSize: 12),
         ),
       ),
@@ -530,12 +531,12 @@ class _IdeaPageState extends State<IdeaPage> {
     final selected = _answers[i];
     final custom = _custom[i]!;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      padding: EdgeInsets.fromLTRB(20, 20, 20, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(q.question, style: const TextStyle(color: C.ivory, fontSize: 15, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 10),
+          Text(q.question, style: TextStyle(color: C.ivory, fontSize: 15, fontWeight: FontWeight.w600)),
+          SizedBox(height: 10),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -547,7 +548,7 @@ class _IdeaPageState extends State<IdeaPage> {
                   showCheckmark: false,
                   selectedColor: C.ivory,
                   backgroundColor: C.surface,
-                  side: const BorderSide(color: C.line),
+                  side: BorderSide(color: C.line),
                   labelStyle: TextStyle(
                     fontSize: 13,
                     color: selected == o && custom.text.isEmpty ? C.bg : C.ivory,
@@ -564,11 +565,11 @@ class _IdeaPageState extends State<IdeaPage> {
           ),
           if (!(_draft?.offline ?? false))
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: EdgeInsets.only(top: 8),
               child: TextField(
                 controller: custom,
-                style: const TextStyle(color: C.ivory, fontSize: 14),
-                decoration: fieldDecoration('Nebo vlastní odpověď'),
+                style: TextStyle(color: C.ivory, fontSize: 14),
+                decoration: fieldDecoration(t('Nebo vlastní odpověď', 'Or your own answer')),
                 onChanged: (_) => setState(() {}),
               ),
             ),
@@ -581,31 +582,31 @@ class _IdeaPageState extends State<IdeaPage> {
 
   List<Widget> _resultStage() {
     final r = _result!;
-    final title = _draft?.title ?? 'Nápad';
+    final title = _draft?.title ?? t('Nápad', 'Idea');
     return [
       if (r.summary.isNotEmpty)
         Padding(
-          padding: const EdgeInsets.fromLTRB(22, 20, 22, 0),
+          padding: EdgeInsets.fromLTRB(22, 20, 22, 0),
           child: Text(r.summary,
-              style: const TextStyle(fontFamily: serif, fontSize: 19, height: 1.35, color: C.ivory)),
+              style: TextStyle(fontFamily: serif, fontSize: 19, height: 1.35, color: C.ivory)),
         ),
       SectionLabel(
-        'Prompt pro ${_target.label}',
+        t('Prompt pro ${_target.label}', 'Prompt for ${_target.label}'),
         trailing: _versions.length > 1
-            ? Text('verze ${_versions.length}',
-                style: const TextStyle(fontFamily: mono, fontSize: 10, color: C.muted))
+            ? Text(t('verze ${_versions.length}', 'version ${_versions.length}'),
+                style: TextStyle(fontFamily: mono, fontSize: 10, color: C.muted))
             : null,
       ),
       PromptCard(prompt: r.prompt, target: _target, sceneLabel: title),
       if (_editMode && _target == Target.nanoBanana)
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(22, 10, 22, 0),
-          child: Text('V Gemini nejdřív nahraj svou fotku a pak vlož prompt.',
+          child: Text(t('V Gemini nejdřív nahraj svou fotku a pak vlož prompt.', 'In Gemini, upload your photo first, then paste the prompt.'),
               style: TextStyle(color: C.muted, fontSize: 12)),
         ),
-      const SectionLabel('Upravit slovem'),
+      SectionLabel(t('Upravit slovem', 'Edit with words')),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: EdgeInsets.symmetric(horizontal: 20),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -614,12 +615,12 @@ class _IdeaPageState extends State<IdeaPage> {
                 controller: _change,
                 minLines: 1,
                 maxLines: 4,
-                style: const TextStyle(color: C.ivory),
-                decoration: fieldDecoration('Třeba: ať je noc a tvář je ze zlata'),
+                style: TextStyle(color: C.ivory),
+                decoration: fieldDecoration(t('Třeba: ať je noc a tvář je ze zlata', 'For example: make it night and the face gold')),
                 onChanged: (_) => setState(() {}),
               ),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: 10),
             MicButton(
               controller: _change,
               accent: C.accent,
@@ -632,43 +633,43 @@ class _IdeaPageState extends State<IdeaPage> {
         ),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+        padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
         child: Row(
           children: [
             Expanded(
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: C.ivory,
-                  side: const BorderSide(color: C.line),
-                  minimumSize: const Size(0, 48),
+                  side: BorderSide(color: C.line),
+                  minimumSize: Size(0, 48),
                 ),
                 onPressed: _busy || _change.text.trim().isEmpty ? null : _refine,
-                icon: const Icon(Icons.edit, size: 18),
-                label: const Text('Upravit prompt'),
+                icon: Icon(Icons.edit, size: 18),
+                label: Text(t('Upravit prompt', 'Edit prompt')),
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             Expanded(
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: C.ivory,
-                  side: const BorderSide(color: C.line),
-                  minimumSize: const Size(0, 48),
+                  side: BorderSide(color: C.line),
+                  minimumSize: Size(0, 48),
                 ),
                 onPressed: _busy ? null : _build,
-                icon: const Icon(Icons.refresh, size: 18),
-                label: const Text('Jiná verze'),
+                icon: Icon(Icons.refresh, size: 18),
+                label: Text(t('Jiná verze', 'Another version')),
               ),
             ),
           ],
         ),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+        padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
         child: TextButton.icon(
           onPressed: _busy ? null : () => setState(() => _stage = _Stage.questions),
-          icon: const Icon(Icons.arrow_back, size: 18, color: C.muted),
-          label: const Text('Zpět k otázkám', style: TextStyle(color: C.muted)),
+          icon: Icon(Icons.arrow_back, size: 18, color: C.muted),
+          label: Text(t('Zpět k otázkám', 'Back to questions'), style: TextStyle(color: C.muted)),
         ),
       ),
     ];

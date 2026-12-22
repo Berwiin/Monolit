@@ -18,8 +18,8 @@ def edit(path, fn):
     if n != s:
         open(path, 'w', encoding='utf-8').write(n)
 
-MIC = 'Mikrofon slouží k diktování nápadů.'
-SPEECH = 'Rozpoznávání řeči převádí tvůj hlas na text nápadu.'
+MIC = 'Mikrofon slouží k diktování nápadů. The microphone is used to dictate ideas.'
+SPEECH = 'Rozpoznávání řeči převádí tvůj hlas na text nápadu. Speech recognition turns your voice into text.'
 
 def plist_keys(s):
     add = {

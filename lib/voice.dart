@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
+import 'i18n.dart';
+
 /// Diktování přes Apple rozpoznávání řeči (čeština, živě píše text).
 class Voice {
   Voice._();
@@ -24,11 +26,6 @@ class Voice {
       _ready = false;
     }
     if (!_ready) return false;
-    try {
-      final locales = await _stt.locales();
-      final cs = locales.where((l) => l.localeId.toLowerCase().startsWith('cs'));
-      _localeId = cs.isNotEmpty ? cs.first.localeId : null;
-    } catch (_) {}
     return true;
   }
 
@@ -40,17 +37,23 @@ class Voice {
   }) async {
     final ok = await _init(onError);
     if (!ok) {
-      onError('Rozpoznávání řeči není dostupné. Povol mikrofon a rozpoznávání řeči v Nastavení iPhonu.');
+      onError(t('Rozpoznávání řeči není dostupné. Povol mikrofon a rozpoznávání řeči v Nastavení iPhonu.', 'Speech recognition is not available. Allow the microphone and speech recognition in system settings.'));
       return false;
     }
     _stt.statusListener = (status) {
       if (status == 'done' || status == 'notListening') onDone();
     };
+    try {
+      final want = lang.en ? 'en' : 'cs';
+      final locales = await _stt.locales();
+      final hit = locales.where((l) => l.localeId.toLowerCase().startsWith(want));
+      _localeId = hit.isNotEmpty ? hit.first.localeId : null;
+    } catch (_) {}
     await _stt.listen(
       onResult: (SpeechRecognitionResult r) => onText(r.recognizedWords, r.finalResult),
       localeId: _localeId,
-      listenFor: const Duration(minutes: 2),
-      pauseFor: const Duration(seconds: 6),
+      listenFor: Duration(minutes: 2),
+      pauseFor: Duration(seconds: 6),
       listenOptions: SpeechListenOptions(
         partialResults: true,
         listenMode: ListenMode.dictation,
@@ -77,7 +80,7 @@ class MicButton extends StatefulWidget {
   final VoidCallback? onChanged;
   final void Function(String message)? onError;
 
-  const MicButton({
+  MicButton({
     super.key,
     required this.controller,
     required this.accent,
@@ -95,7 +98,7 @@ class _MicButtonState extends State<MicButton> with SingleTickerProviderStateMix
   bool _listening = false;
   String _base = '';
   late final AnimationController _pulse =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+      AnimationController(vsync: this, duration: Duration(milliseconds: 900));
 
   @override
   void dispose() {

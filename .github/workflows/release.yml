@@ -113,8 +113,8 @@ jobs:
           make_latest: true
           files: dist/*
           body: |
-            **Stažení**
-            * iPhone: `Monolit-ios.ipa` (nainstaluj přes SideStore nebo FlareStore)
+            **Download / Stažení**
+            * iPhone: `Monolit-ios.ipa` (install with SideStore or FlareStore / nainstaluj přes SideStore nebo FlareStore)
             * Android: `Monolit-android.apk`
-            * Mac: `Monolit-macos.zip` (poprvé otevři pravým tlačítkem a Otevřít)
-            * Windows: `Monolit-windows.zip` (rozbal a spusť monolit.exe)
+            * Mac: `Monolit-macos.zip` (first launch: right click, Open / poprvé pravým tlačítkem a Otevřít)
+            * Windows: `Monolit-windows.zip` (unzip and run monolit.exe / rozbal a spusť monolit.exe)

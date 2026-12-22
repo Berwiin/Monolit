@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'i18n.dart';
 import 'ai.dart';
 import 'builder.dart';
 import 'data.dart';
@@ -9,7 +10,7 @@ import 'series_page.dart';
 import 'storage.dart';
 
 class RandomPage extends StatefulWidget {
-  const RandomPage({super.key});
+  RandomPage({super.key});
 
   @override
   State<RandomPage> createState() => _RandomPageState();
@@ -66,13 +67,13 @@ class _RandomPageState extends State<RandomPage> {
     } on AiException catch (e) {
       _error = e.message;
     } catch (e) {
-      _error = 'Něco se pokazilo: $e';
+      _error = t('Něco se pokazilo: $e', 'Something went wrong: $e');
     }
     if (mounted) setState(() => _busy = false);
   }
 
   Future<void> _copyAndOpen(String prompt) async {
-    await copyPrompt(context, prompt, target: s.target, scene: 'Náhoda');
+    await copyPrompt(context, prompt, target: s.target, scene: t('Náhoda', 'Random'));
     if (mounted) await openTarget(context, s.target);
   }
 
@@ -95,19 +96,19 @@ class _RandomPageState extends State<RandomPage> {
         children: [
           // Kompaktní hlavička: název + přepínač na jednom řádku
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
+            padding: EdgeInsets.fromLTRB(20, 12, 12, 8),
             child: Row(
               children: [
-                const Text('NÁHODA',
+                Text(t('NÁHODA', 'RANDOM'),
                     style: TextStyle(fontFamily: serif, fontSize: 22, letterSpacing: 5, color: C.ivory)),
-                const Spacer(),
+                Spacer(),
                 SegmentedButton<Target>(
                   showSelectedIcon: false,
                   style: segmentedStyle().copyWith(
                     visualDensity: VisualDensity.compact,
-                    textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 12)),
+                    textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 12)),
                   ),
-                  segments: const [
+                  segments: [
                     ButtonSegment(value: Target.nanoBanana, label: Text('Nano')),
                     ButtonSegment(value: Target.midjourney, label: Text('MJ')),
                   ],
@@ -124,7 +125,7 @@ class _RandomPageState extends State<RandomPage> {
           // Prompt: jediná část, která se posouvá
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: 16),
               child: Container(
                 decoration: BoxDecoration(
                   color: C.surface,
@@ -132,26 +133,26 @@ class _RandomPageState extends State<RandomPage> {
                   border: Border.all(color: C.line),
                 ),
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                  padding: EdgeInsets.fromLTRB(16, 14, 16, 16),
                   children: [
                     if (_aiPrompt != null && (_aiTitle ?? '').isNotEmpty) ...[
                       Text(_aiTitle!,
-                          style: const TextStyle(fontFamily: serif, fontSize: 19, color: C.ivory)),
+                          style: TextStyle(fontFamily: serif, fontSize: 19, color: C.ivory)),
                       if ((_aiConcept ?? '').isNotEmpty)
                         Padding(
-                          padding: const EdgeInsets.only(top: 4, bottom: 10),
+                          padding: EdgeInsets.only(top: 4, bottom: 10),
                           child: Text(_aiConcept!,
-                              style: const TextStyle(color: C.muted, fontSize: 13, height: 1.4)),
+                              style: TextStyle(color: C.muted, fontSize: 13, height: 1.4)),
                         ),
                     ],
                     SelectableText(
                       prompt,
-                      style: const TextStyle(fontFamily: mono, fontSize: 13, height: 1.5, color: C.ivory),
+                      style: TextStyle(fontFamily: mono, fontSize: 13, height: 1.5, color: C.ivory),
                     ),
                     if (_error != null)
                       Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: Text(_error!, style: const TextStyle(color: C.accent, fontSize: 13)),
+                        padding: EdgeInsets.only(top: 12),
+                        child: Text(_error!, style: TextStyle(color: C.accent, fontSize: 13)),
                       ),
                     if (_aiPrompt == null)
                       Theme(
@@ -161,13 +162,13 @@ class _RandomPageState extends State<RandomPage> {
                           childrenPadding: EdgeInsets.zero,
                           iconColor: C.muted,
                           collapsedIconColor: C.muted,
-                          title: const Text('Odkud se to vzalo',
+                          title: Text(t('Odkud se to vzalo', 'Where it came from'),
                               style: TextStyle(fontFamily: mono, fontSize: 11, color: C.muted)),
                           children: [
                             for (final key in s.visibleKeys)
                               if ((s.values[key] ?? '').isNotEmpty)
                                 Padding(
-                                  padding: const EdgeInsets.only(bottom: 8),
+                                  padding: EdgeInsets.only(bottom: 8),
                                   child: Row(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
@@ -175,13 +176,13 @@ class _RandomPageState extends State<RandomPage> {
                                         width: 100,
                                         child: Text(
                                           '${slotByKey(key).label}\n${_sources[key] ?? ''}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                               fontFamily: mono, fontSize: 10, color: C.muted, height: 1.4),
                                         ),
                                       ),
                                       Expanded(
                                         child: Text(s.values[key]!,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                                 color: C.ivory, fontSize: 12, height: 1.35)),
                                       ),
                                     ],
@@ -198,7 +199,7 @@ class _RandomPageState extends State<RandomPage> {
 
           // Ovládání: vždy dole, bez posouvání
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+            padding: EdgeInsets.fromLTRB(16, 10, 16, 10),
             child: Column(
               children: [
                 Row(
@@ -209,30 +210,30 @@ class _RandomPageState extends State<RandomPage> {
                         child: OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
                             foregroundColor: C.ivory,
-                            side: const BorderSide(color: C.line),
+                            side: BorderSide(color: C.line),
                           ),
                           onPressed: _busy ? null : _roll,
-                          icon: const Icon(Icons.casino_outlined, size: 22),
-                          label: const Text('Nový', style: TextStyle(fontSize: 16)),
+                          icon: Icon(Icons.casino_outlined, size: 22),
+                          label: Text(t('Nový', 'New'), style: TextStyle(fontSize: 16)),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: 10),
                     Expanded(
                       flex: 2,
                       child: SizedBox(
                         height: 56,
                         child: FilledButton.icon(
                           onPressed: _busy ? null : () => _copyAndOpen(prompt),
-                          icon: const Icon(Icons.open_in_new, size: 20),
-                          label: Text(mj ? 'Kopírovat a do MJ' : 'Kopírovat a do Gemini',
-                              style: const TextStyle(fontSize: 15)),
+                          icon: Icon(Icons.open_in_new, size: 20),
+                          label: Text(mj ? t('Kopírovat a do MJ', 'Copy and open MJ') : t('Kopírovat a do Gemini', 'Copy and open Gemini'),
+                              style: TextStyle(fontSize: 15)),
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
@@ -242,30 +243,30 @@ class _RandomPageState extends State<RandomPage> {
                             : () => Navigator.of(context).push(MaterialPageRoute(
                                   builder: (_) => SeriesPage(from: s, target: s.target),
                                 )),
-                        icon: const Icon(Icons.collections_outlined, size: 18, color: C.accent),
-                        label: const Text('Série 20 v tomto stylu',
+                        icon: Icon(Icons.collections_outlined, size: 18, color: C.accent),
+                        label: Text(t('Série 20 v tomto stylu', 'Series of 20 in this style'),
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(color: C.ivory, fontSize: 13)),
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Nový rovnou do aplikace',
+                      tooltip: t('Nový rovnou do aplikace', 'New one straight to the app'),
                       onPressed: _busy ? null : _rollAndOpen,
-                      icon: const Icon(Icons.bolt, size: 20, color: C.accent),
+                      icon: Icon(Icons.bolt, size: 20, color: C.accent),
                     ),
                     IconButton(
-                      tooltip: 'Kopírovat',
-                      onPressed: () => copyPrompt(context, prompt, target: s.target, scene: 'Náhoda'),
-                      icon: const Icon(Icons.copy, size: 20, color: C.ivory),
+                      tooltip: t('Kopírovat', 'Copy'),
+                      onPressed: () => copyPrompt(context, prompt, target: s.target, scene: t('Náhoda', 'Random')),
+                      icon: Icon(Icons.copy, size: 20, color: C.ivory),
                     ),
                     IconButton(
-                      tooltip: 'Uložit',
+                      tooltip: t('Uložit', 'Save'),
                       onPressed: () {
                         HapticFeedback.selectionClick();
                         store.toggleFavorite(SavedPrompt(
                           text: prompt,
                           target: s.target.code,
-                          scene: _aiPrompt != null ? (_aiTitle ?? 'Překvapení') : 'Náhoda',
+                          scene: _aiPrompt != null ? (_aiTitle ?? t('Překvapení', 'Surprise')) : t('Náhoda', 'Random'),
                           createdAt: DateTime.now().millisecondsSinceEpoch,
                         ));
                         setState(() {});
@@ -274,16 +275,16 @@ class _RandomPageState extends State<RandomPage> {
                           size: 22, color: isFav ? C.accent : C.ivory),
                     ),
                     IconButton(
-                      tooltip: 'Překvapení od AI',
+                      tooltip: t('Překvapení od AI', 'AI surprise'),
                       onPressed: _busy
                           ? null
                           : hasKey
                               ? _surprise
-                              : () => showToast(context, 'Překvapení od AI potřebuje klíč v záložce Nápad'),
+                              : () => showToast(context, t('Překvapení od AI potřebuje klíč v záložce Nápad', 'AI surprise needs a key, set it in the Idea tab')),
                       icon: _busy
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.auto_awesome, size: 20, color: C.ivory),
+                          : Icon(Icons.auto_awesome, size: 20, color: C.ivory),
                     ),
                   ],
                 ),
