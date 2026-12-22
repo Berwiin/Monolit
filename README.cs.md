@@ -48,11 +48,29 @@ Můžeš také vzít svůj aktuální prompt a nafotit totéž místo z 20 úhl�
 **Dva prompty ze série Betonová budoucnost** (prompty jsou vždy anglicky)
 
 ```text
-Create a photorealistic photograph. Scene: Two elderly people in folding camping chairs by a dark jungle lake, seen from behind, the giant concrete underside of a disc shaped building hanging over them. Shared look of the whole series, keep it exactly: A calm retro futuristic world where all architecture and machines are made of the same pale weathered board marked concrete and matte white panels with soft organic curves and oval openings, inhabited by quiet elderly people in cream, beige and black clothes; soft overcast daylight with no hard shadows, desaturated cool grey and deep green palette, medium format photograph, eye level, sharp and restrained documentary mood. Aspect ratio 4:5. It must look like a real photograph from the same photo series, not a 3D render. No text, no watermark.
+Create a photorealistic photograph. Scene: Two elderly people in folding camping chairs
+by a dark jungle lake, seen from behind, the giant concrete underside of a disc shaped
+building hanging over them. Shared look of the whole series, keep it exactly: A calm
+retro futuristic world where all architecture and machines are made of the same pale
+weathered board marked concrete and matte white panels with soft organic curves and oval
+openings, inhabited by quiet elderly people in cream, beige and black clothes; soft
+overcast daylight with no hard shadows, desaturated cool grey and deep green palette,
+medium format photograph, eye level, sharp and restrained documentary mood. Aspect ratio
+4:5. It must look like a real photograph from the same photo series, not a 3D render. No
+text, no watermark.
 ```
 
 ```text
-Create a photorealistic photograph. Scene: A colossal round tower with stacked balconies standing directly in the sea on flared white concrete roots, two old men in black coats watching from a stone promenade. Shared look of the whole series, keep it exactly: A calm retro futuristic world where all architecture and machines are made of the same pale weathered board marked concrete and matte white panels with soft organic curves and oval openings, inhabited by quiet elderly people in cream, beige and black clothes; soft overcast daylight with no hard shadows, desaturated cool grey and deep green palette, medium format photograph, eye level, sharp and restrained documentary mood. Aspect ratio 4:5. It must look like a real photograph from the same photo series, not a 3D render. No text, no watermark.
+Create a photorealistic photograph. Scene: A colossal round tower with stacked balconies
+standing directly in the sea on flared white concrete roots, two old men in black coats
+watching from a stone promenade. Shared look of the whole series, keep it exactly: A
+calm retro futuristic world where all architecture and machines are made of the same
+pale weathered board marked concrete and matte white panels with soft organic curves and
+oval openings, inhabited by quiet elderly people in cream, beige and black clothes; soft
+overcast daylight with no hard shadows, desaturated cool grey and deep green palette,
+medium format photograph, eye level, sharp and restrained documentary mood. Aspect ratio
+4:5. It must look like a real photograph from the same photo series, not a 3D render. No
+text, no watermark.
 ```
 
 > [!TIP]
