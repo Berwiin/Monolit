@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://github.com/Berwiin/Monolit/releases/latest/download/Monolit-ios.ipa"><img src="https://img.shields.io/badge/iPhone-262A82?style=for-the-badge&logo=apple&logoColor=white" alt="iPhone"></a>
   <a href="https://github.com/Berwiin/Monolit/releases/latest/download/Monolit-android.apk"><img src="https://img.shields.io/badge/Android-262A82?style=for-the-badge&logo=android&logoColor=white" alt="Android"></a>
-  <a href="https://github.com/Berwiin/Monolit/releases/latest/download/Monolit-macos.zip"><img src="https://img.shields.io/badge/Mac-262A82?style=for-the-badge&logo=macos&logoColor=white" alt="Mac"></a>
+  <a href="https://github.com/Berwiin/Monolit/releases/latest/download/Monolit-macos.zip"><img src="https://img.shields.io/badge/Mac-262A82?style=for-the-badge&logo=apple&logoColor=white" alt="Mac"></a>
   <a href="https://github.com/Berwiin/Monolit/releases/latest/download/Monolit-windows.zip"><img src="https://img.shields.io/badge/Windows-262A82?style=for-the-badge" alt="Windows"></a>
 </p>
 
