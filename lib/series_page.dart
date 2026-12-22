@@ -3,22 +3,11 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'i18n.dart';
 import 'ai.dart';
 import 'builder.dart';
-import 'data.dart';
+import 'i18n.dart';
 import 'main.dart';
-
-/// Složky, které můžou zůstat v celé sérii stejné (styl autora).
-final List<String> seriesStyleKeys = [
-  'camera',
-  'light',
-  'palette',
-  'mood',
-  'figure',
-  'composition',
-  'setting',
-];
+import 'worlds.dart';
 
 PromptState cloneState(PromptState s) {
   final n = PromptState()
@@ -40,63 +29,75 @@ PromptState cloneState(PromptState s) {
   return n;
 }
 
-/// Vytvoří [count] promptů: složky v [keep] zůstanou stejné, ostatní se mění.
-List<String> buildSeries(PromptState base, {required int count, required Set<String> keep}) {
-  final rng = Random();
-  final pools = <String, List<String>>{};
-  for (final slot in allSlots) {
-    pools[slot.key] = [...poolFor(base.scene, slot.key)]..shuffle(rng);
+/// Pevný popis jednoho místa a stylu z aktuálního promptu.
+String anchorDna(PromptState s, {String? fromPrompt}) {
+  if (fromPrompt != null && fromPrompt.isNotEmpty) {
+    final clean = fromPrompt.split(' --').first.trim();
+    return 'Every picture shows the same place, materials, light, colors, weather and film look as described here: $clean';
   }
-  final out = <String>[];
-  final seen = <String>{};
-  var guard = 0;
-  while (out.length < count && guard < count * 25) {
-    guard++;
-    final s = cloneState(base);
-    for (final slot in allSlots) {
-      if (keep.contains(slot.key)) continue;
-      final p = pools[slot.key]!;
-      if (p.isEmpty) continue;
-      final i = slot.key == 'subject' ? out.length % p.length : rng.nextInt(p.length);
-      s.values[slot.key] = p[i];
-    }
-    final text = buildPrompt(s);
-    if (seen.add(text)) out.add(text);
-  }
-  return out;
+  String v(String k) => (s.values[k] ?? '').trim();
+  final parts = <String>[
+    'Every picture shows the same place: ${v('subject')}',
+    v('setting'),
+    v('light'),
+    v('palette'),
+    v('camera'),
+    v('mood'),
+    s.extra.trim(),
+  ].where((p) => p.isNotEmpty);
+  return parts.join(', ');
 }
 
 class SeriesPage extends StatefulWidget {
-  /// Když je zadaný, série převezme styl z tohoto promptu (z Náhody).
+  /// Prompt, ze kterého se série otevřela (jedno místo, 20 záběrů).
   final PromptState? from;
+
+  /// Hotový text od AI, když je na obrazovce místo losovaného promptu.
+  final String? fromPrompt;
   final Target target;
-  SeriesPage({super.key, this.from, this.target = Target.nanoBanana});
+  SeriesPage({super.key, this.from, this.fromPrompt, this.target = Target.nanoBanana});
 
   @override
   State<SeriesPage> createState() => _SeriesPageState();
 }
 
 class _SeriesPageState extends State<SeriesPage> {
-  static final String fromId = '__from';
+  static const String currentId = '_current';
+  static const String aiId = '_ai';
 
   late Target _target = widget.target;
-  late String _sceneId = widget.from != null ? fromId : 'faces';
-  late PromptState _base;
-  final Set<String> _keep = {'camera', 'light', 'palette', 'mood'};
+  late String _worldId = widget.from != null ? currentId : worlds.first.id;
   int _count = 20;
-  bool _sameSeed = true;
+  int _seed = Random().nextInt(1 << 31);
+  bool _useReference = false;
 
-  List<String> _items = [];
-  String _aiStyle = '';
+  String _dna = '';
+  String _hint = '';
+  List<String> _shots = [];
+
   bool _busy = false;
   String? _error;
   final _theme = TextEditingController();
 
+  String get _ar => widget.from?.ar ?? '3:4';
+
+  List<String> get _items => [
+        for (var i = 0; i < _shots.length; i++)
+          seriesPrompt(
+            target: _target,
+            shot: _shots[i],
+            dna: _dna,
+            ar: _ar,
+            seed: _seed,
+            sref: widget.from?.sref ?? '',
+            useReference: _useReference && i > 0,
+          ),
+      ];
+
   @override
   void initState() {
     super.initState();
-    _newStyle();
-    _generate();
+    _load();
   }
 
   @override
@@ -105,47 +106,55 @@ class _SeriesPageState extends State<SeriesPage> {
     super.dispose();
   }
 
-  void _newStyle() {
-    if (_sceneId == fromId && widget.from != null) {
-      _base = cloneState(widget.from!);
+  void _load() {
+    _error = null;
+    if (_worldId == currentId && widget.from != null) {
+      _dna = anchorDna(widget.from!, fromPrompt: widget.fromPrompt);
+      _hint = t('Jedno místo z tvého promptu, nafocené z různých úhlů.',
+          'The one place from your prompt, photographed from different angles.');
+      _shots = pickShots(anchorShots, _count);
     } else {
-      _base = PromptState()
-        ..sceneId = _sceneId
-        ..ar = '3:4';
-      rollAll(_base, force: true);
+      final w = worlds.firstWhere((x) => x.id == _worldId, orElse: () => worlds.first);
+      _worldId = w.id;
+      _dna = w.dna;
+      _hint = w.hint;
+      _shots = pickShots(w.shots, _count);
     }
-    _base.target = _target;
-    _base.seed = _sameSeed ? Random().nextInt(1 << 31) : null;
   }
 
-  void _generate() {
-    _base.target = _target;
+  void _select(String id) {
+    HapticFeedback.selectionClick();
     setState(() {
-      _error = null;
-      _aiStyle = '';
-      _items = buildSeries(_base, count: _count, keep: _keep);
+      _worldId = id;
+      _seed = Random().nextInt(1 << 31);
+      _load();
     });
   }
 
+  void _randomWorld() {
+    final others = worlds.where((w) => w.id != _worldId).toList();
+    _select(others[Random().nextInt(others.length)].id);
+  }
+
   Future<void> _generateAi() async {
+    FocusScope.of(context).unfocus();
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final hint = [
-        for (final k in _keep)
-          if ((_base.values[k] ?? '').isNotEmpty) _base.values[k]!,
-      ].join(', ');
+      final theme = _theme.text.trim();
       final r = await aiSeries(
-        target: _target,
-        ar: _base.ar,
         count: _count,
-        styleHint: hint,
-        theme: _theme.text.trim(),
+        // S vlastním tématem si AI vymyslí nový svět, jinak drží vybraný styl.
+        styleHint: theme.isEmpty ? _dna : '',
+        theme: theme,
       );
-      _items = r.prompts;
-      _aiStyle = r.style;
+      _worldId = aiId;
+      _dna = r.dna;
+      _hint = r.style;
+      _shots = r.shots;
+      _seed = Random().nextInt(1 << 31);
     } on AiException catch (e) {
       _error = e.message;
     } catch (e) {
@@ -155,31 +164,35 @@ class _SeriesPageState extends State<SeriesPage> {
   }
 
   Future<void> _copyAll() async {
-    if (_items.isEmpty) return;
+    final items = _items;
+    if (items.isEmpty) return;
     final text = [
-      for (var i = 0; i < _items.length; i++) '${i + 1}. ${_items[i]}',
+      for (var i = 0; i < items.length; i++) '${i + 1}. ${items[i]}',
     ].join('\n\n');
     await Clipboard.setData(ClipboardData(text: text));
     HapticFeedback.mediumImpact();
-    if (mounted) showToast(context, t('Zkopírováno ${_items.length} promptů', 'Copied ${_items.length} prompts'));
+    if (mounted) showToast(context, t('Zkopírováno ${items.length} promptů', 'Copied ${items.length} prompts'));
   }
 
   @override
   Widget build(BuildContext context) {
-    final sceneChips = <(String, String)>[
-      if (widget.from != null) (fromId, t('Aktuální styl', 'Current style')),
-      for (final s in scenes) (s.id, s.name),
+    final items = _items;
+    final chips = <(String, String)>[
+      if (widget.from != null) (currentId, t('Aktuální prompt', 'Current prompt')),
+      if (_worldId == aiId) (aiId, t('Svět od AI', 'AI world')),
+      for (final w in worlds) (w.id, w.name),
     ];
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: C.bg,
         foregroundColor: C.ivory,
-        title: Text(t('Série ve stejném stylu', 'Series in one style'), style: TextStyle(fontFamily: serif, fontSize: 20)),
+        title: Text(t('Série v jednom světě', 'Series in one world'),
+            style: TextStyle(fontFamily: serif, fontSize: 20)),
         actions: [
           IconButton(
             tooltip: t('Kopírovat vše', 'Copy all'),
-            onPressed: _items.isEmpty ? null : _copyAll,
+            onPressed: items.isEmpty ? null : _copyAll,
             icon: Icon(Icons.copy_all),
           ),
         ],
@@ -203,149 +216,104 @@ class _SeriesPageState extends State<SeriesPage> {
                         ButtonSegment(value: Target.midjourney, label: Text('Midjourney')),
                       ],
                       selected: {_target},
-                      onSelectionChanged: (v) {
-                        _target = v.first;
-                        _generate();
-                      },
+                      onSelectionChanged: (v) => setState(() => _target = v.first),
                     ),
                   ),
-                  SectionLabel(t('Styl', 'Style')),
-                  SizedBox(
-                    height: 40,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: EdgeInsets.symmetric(horizontal: 20),
-                      itemCount: sceneChips.length,
-                      separatorBuilder: (_, __) => SizedBox(width: 8),
-                      itemBuilder: (_, i) {
-                        final (id, name) = sceneChips[i];
-                        final sel = id == _sceneId;
-                        return ChoiceChip(
-                          selected: sel,
-                          showCheckmark: false,
-                          label: Text(name),
-                          labelStyle: TextStyle(color: sel ? C.bg : C.ivory, fontSize: 13),
-                          selectedColor: C.ivory,
-                          backgroundColor: C.surface,
-                          side: BorderSide(color: C.line),
-                          onSelected: (_) {
-                            _sceneId = id;
-                            _newStyle();
-                            _generate();
-                          },
-                        );
-                      },
-                    ),
-                  ),
-                  SectionLabel(t('Stejné v celé sérii', 'Same across the series')),
+                  SectionLabel(t('Svět', 'World')),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 20),
                     child: Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        for (final k in seriesStyleKeys)
-                          FilterChip(
-                            label: Text(slotByKey(k).label),
-                            selected: _keep.contains(k),
+                        for (final (id, name) in chips)
+                          ChoiceChip(
+                            selected: id == _worldId,
                             showCheckmark: false,
+                            label: Text(name),
+                            labelStyle:
+                                TextStyle(color: id == _worldId ? C.bg : C.ivory, fontSize: 13),
                             selectedColor: C.ivory,
                             backgroundColor: C.surface,
                             side: BorderSide(color: C.line),
-                            labelStyle: TextStyle(
-                              fontSize: 13,
-                              color: _keep.contains(k) ? C.bg : C.ivory,
-                            ),
-                            onSelected: (v) {
-                              if (v) {
-                                _keep.add(k);
-                              } else {
-                                _keep.remove(k);
-                              }
-                              _generate();
-                            },
+                            onSelected: _busy || id == aiId ? null : (_) => _select(id),
                           ),
                       ],
                     ),
                   ),
-                  if (_keep.isNotEmpty)
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
-                      child: Container(
-                        padding: EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: C.surface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: C.line),
-                        ),
-                        child: Text(
-                          [
-                            for (final k in seriesStyleKeys)
-                              if (_keep.contains(k) && (_base.values[k] ?? '').isNotEmpty)
-                                '${slotByKey(k).label}: ${_base.values[k]}',
-                          ].join('\n'),
-                          style: TextStyle(color: C.muted, fontSize: 12, height: 1.45),
-                        ),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
+                    child: Text(_hint, style: TextStyle(color: C.muted, fontSize: 13, height: 1.4)),
+                  ),
+                  SectionLabel(t('Společný styl všech obrázků', 'Shared style of all images')),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20),
+                    child: Container(
+                      padding: EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: C.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: C.line),
                       ),
+                      child: SelectableText(_dna,
+                          style: TextStyle(color: C.muted, fontSize: 12, height: 1.45)),
                     ),
+                  ),
                   Padding(
                     padding: EdgeInsets.fromLTRB(20, 14, 12, 0),
                     child: Row(
                       children: [
-                        Text(t('Počet: $_count', 'Count: $_count'), style: TextStyle(color: C.ivory, fontSize: 14)),
+                        Text(t('Počet: $_count', 'Count: $_count'),
+                            style: TextStyle(color: C.ivory, fontSize: 14)),
                         Expanded(
                           child: Slider(
                             value: _count.toDouble(),
                             min: 5,
-                            max: 30,
-                            divisions: 25,
-                            onChanged: (v) => setState(() => _count = v.round()),
-                            onChangeEnd: (_) => _generate(),
+                            max: 20,
+                            divisions: 15,
+                            onChanged: _busy ? null : (v) => setState(() => _count = v.round()),
+                            onChangeEnd: (_) {
+                              if (_worldId != aiId) setState(_load);
+                            },
                           ),
                         ),
                       ],
                     ),
                   ),
-                  if (_target == Target.midjourney)
+                  if (_target == Target.nanoBanana)
                     Padding(
-                      padding: EdgeInsets.fromLTRB(8, 0, 8, 0),
+                      padding: EdgeInsets.symmetric(horizontal: 8),
                       child: SwitchListTile(
-                        value: _sameSeed,
+                        value: _useReference,
                         activeTrackColor: C.accent,
-                        title: Text(t('Stejný seed', 'Same seed'), style: TextStyle(color: C.ivory)),
-                        subtitle: Text(t('Midjourney pak drží podobný vzhled celé série', 'Midjourney then keeps a similar look across the series'),
+                        title: Text(t('Držet styl podle prvního obrázku', 'Match the first image'),
+                            style: TextStyle(color: C.ivory)),
+                        subtitle: Text(
+                            t('Nejjednotnější výsledek. Vytvoř obrázek 1 a pak ho v Gemini přilož ke každému dalšímu promptu.',
+                                'The most consistent result. Create image 1, then attach it in Gemini to every following prompt.'),
                             style: TextStyle(color: C.muted, fontSize: 12)),
-                        onChanged: (v) {
-                          _sameSeed = v;
-                          _base.seed = v ? Random().nextInt(1 << 31) : null;
-                          _generate();
-                        },
+                        onChanged: (v) => setState(() => _useReference = v),
                       ),
                     ),
                   if (aiSettings.hasKey) ...[
-                    SectionLabel(t('Téma pro AI (nepovinné)', 'Theme for the AI (optional)')),
+                    SectionLabel(t('Vlastní svět od AI (nepovinné)', 'Your own world from AI (optional)')),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 20),
                       child: TextField(
                         controller: _theme,
                         style: TextStyle(color: C.ivory),
-                        decoration: fieldDecoration(t('Třeba: díry do měst, nebo Praha', 'For example: holes in cities, or Prague')),
+                        decoration: fieldDecoration(
+                            t('Třeba: Praha obrostlá mechem', 'For example: Prague overgrown with moss')),
                       ),
                     ),
                   ],
-                  if (_aiStyle.isNotEmpty)
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(22, 16, 22, 0),
-                      child: Text(_aiStyle,
-                          style: TextStyle(fontFamily: serif, fontSize: 16, color: C.ivory)),
-                    ),
                   if (_error != null)
                     Padding(
                       padding: EdgeInsets.fromLTRB(22, 14, 22, 0),
                       child: Text(_error!, style: TextStyle(color: C.accent, fontSize: 13)),
                     ),
-                  SectionLabel(t('${_items.length} promptů', '${_items.length} prompts')),
-                  for (var i = 0; i < _items.length; i++) _item(i),
+                  SectionLabel(t('${items.length} promptů', '${items.length} prompts')),
+                  for (var i = 0; i < items.length; i++) _item(i, items[i]),
                 ],
               ),
             ),
@@ -361,14 +329,9 @@ class _SeriesPageState extends State<SeriesPage> {
                           foregroundColor: C.ivory,
                           side: BorderSide(color: C.line),
                         ),
-                        onPressed: _busy
-                            ? null
-                            : () {
-                                _newStyle();
-                                _generate();
-                              },
+                        onPressed: _busy ? null : _randomWorld,
                         icon: Icon(Icons.casino_outlined, size: 20),
-                        label: Text(t('Jiný styl', 'New style')),
+                        label: Text(t('Jiný svět', 'Other world')),
                       ),
                     ),
                   ),
@@ -377,12 +340,14 @@ class _SeriesPageState extends State<SeriesPage> {
                     child: SizedBox(
                       height: 52,
                       child: FilledButton.icon(
-                        onPressed: _busy ? null : (aiSettings.hasKey ? _generateAi : _generate),
+                        onPressed: _busy ? null : (aiSettings.hasKey ? _generateAi : _copyAll),
                         icon: _busy
                             ? SizedBox(
                                 width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                            : Icon(aiSettings.hasKey ? Icons.auto_awesome : Icons.refresh, size: 20),
-                        label: Text(aiSettings.hasKey ? t('Série od AI', 'AI series') : t('Nová série', 'New series')),
+                            : Icon(aiSettings.hasKey ? Icons.auto_awesome : Icons.copy_all, size: 20),
+                        label: Text(aiSettings.hasKey
+                            ? t('Série od AI', 'AI series')
+                            : t('Kopírovat vše', 'Copy all')),
                       ),
                     ),
                   ),
@@ -395,8 +360,8 @@ class _SeriesPageState extends State<SeriesPage> {
     );
   }
 
-  Widget _item(int i) {
-    final text = _items[i];
+  Widget _item(int i, String text) {
+    final label = t('Série', 'Series');
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Container(
@@ -414,24 +379,25 @@ class _SeriesPageState extends State<SeriesPage> {
               child: Text('${i + 1}',
                   style: TextStyle(fontFamily: mono, fontSize: 12, color: C.accent)),
             ),
+            // Styl je nahoře společný, tady je vidět jen to, čím se obrázek liší.
             Expanded(
-              child: SelectableText(text,
-                  style: TextStyle(fontFamily: mono, fontSize: 12, height: 1.45, color: C.ivory)),
+              child: Text(_shots[i],
+                  style: TextStyle(fontSize: 13, height: 1.45, color: C.ivory)),
             ),
             Column(
               children: [
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   tooltip: t('Kopírovat', 'Copy'),
-                  onPressed: () => copyPrompt(context, text, target: _target, scene: t('Série', 'Series')),
+                  onPressed: () => copyPrompt(context, text, target: _target, scene: label),
                   icon: Icon(Icons.copy, size: 18, color: C.ivory),
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   tooltip: t('Otevřít', 'Open'),
                   onPressed: () async {
-                    await copyPrompt(context, text, target: _target, scene: t('Série', 'Series'));
-                    if (context.mounted) await openTarget(context, _target);
+                    await copyPrompt(context, text, target: _target, scene: label);
+                    if (mounted) await openTarget(context, _target);
                   },
                   icon: Icon(Icons.open_in_new, size: 18, color: C.muted),
                 ),

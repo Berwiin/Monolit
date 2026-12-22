@@ -51,6 +51,7 @@ const Map<String, (String, String)> sceneEn = {
   'cosmic': ('Cosmos and night', 'Starry sky, curvature of the Earth, golden megastructures'),
   'costume': ('Epic costumes', 'Armor, crowns, fire and couture like in a film'),
   'holes': ('Holes and bent Earth', 'Land curled into funnels, tunnels and waves, sky through a hole'),
+  'retrofuture': ('Concrete future', 'Organic concrete, robots, quiet vehicles and elderly people'),
   'scifi': ('Sci-fi megastructures', 'Floating platforms, pyramids of light, retro future cities'),
   'darkfantasy': ('Dark fantasy', 'Black towers, fire, wizards, lightning and graves'),
   'neon': ('Neon beasts', 'Glowing animals and portraits, fire, rainbow, studio backdrop'),

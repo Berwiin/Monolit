@@ -421,6 +421,7 @@ const Map<String, List<String>> _keywords = {
   'liquid': ['tekut', 'krém', 'porcelán', 'kost', 'pěn', 'mlék', 'bouř', 'blesk', 'liquid', 'cream', 'porcelain', 'bone', 'foam', 'milk'],
   'vortex': ['vír', 'spirál', 'tunel', 'deformac', 'glitch', 'stoč', 'duh', 'vortex', 'spiral', 'tunnel', 'rainbow'],
   'holes': ['díra', 'díru', 'trychtýř', 'ohnut', 'ohyb', 'stoč', 'propad', 'zakřiv', 'hole', 'funnel', 'bent', 'curl', 'sinkhole'],
+  'retrofuture': ['robot', 'beton', 'budoucn', 'letiš', 'concrete', 'airport'],
   'scifi': ['sci', 'ufo', 'plošin', 'pyramid', 'futur', 'vesmírn lo', 'platform', 'future'],
   'darkfantasy': ['temn', 'čaroděj', 'hřbitov', 'fantasy', 'sauron', 'blesk', 'dark', 'wizard', 'cemetery', 'lightning'],
   'neon': ['neon', 'zář', 'plamen', 'duh', 'psychedel', 'glow', 'flame'],
@@ -563,36 +564,35 @@ Map<String, String> rollChaos(PromptState s) {
 // Série od AI: N promptů ve stejném stylu
 // ---------------------------------------------------------------------------
 
-Future<({String style, List<String> prompts})> aiSeries({
-  required Target target,
-  required String ar,
+Future<({String style, String dna, List<String> shots})> aiSeries({
   required int count,
   required String styleHint,
   required String theme,
 }) async {
-  final system = '$_baseSystem\n${_targetRules(target, false, ar)}';
   final user = jsonEncode({
     'task': 'photo_series',
     'count': count,
     'random_seed': Random().nextInt(1 << 30),
-    'shared_style_in_english': styleHint,
     'theme_from_user': theme,
+    'style_to_follow_in_english': styleHint,
     'instructions':
-        'Create a coherent series like one artist Instagram feed. Every image shares exactly the same photographic style: the same film stock, light, color grade, mood and framing habits, usually a tiny human figure for scale. Each image has a different colossal subject and a different real place, no two alike. Repeat the same style wording in every prompt so the series looks consistent. Follow the TARGET rules for each prompt.',
+        'Design ONE coherent photo series, as if one photographer spent one day in one imaginary world. First define "dna": one English description of 50 to 70 words that fixes the world for all images: one architecture or material language, one kind of people and clothing, one light and weather, one limited color palette, one camera and lens, one mood. The dna must not mention any single scene. Then write the "shots": each is one English sentence of 15 to 35 words describing a different moment in that same world, mixing wide exteriors, interiors, vehicles or objects, portraits and quiet human moments. Shots must obviously belong together and must never contradict the dna or repeat its style words. If a theme is given, build the world around it. If a style to follow is given, keep it.',
     'return_format': {
-      'style': 'one $_lng sentence naming the shared style',
-      'prompts': 'array of exactly $count English prompts',
+      'style': 'one $_lng sentence describing the world',
+      'dna': 'English',
+      'shots': 'array of exactly $count English sentences',
     },
   });
-  final j = await _callJson(system, user, temperature: 1.0, maxTokens: 9000);
-  final list = j['prompts'];
-  final prompts = <String>[];
-  if (list is List) {
-    for (final p in list) {
-      final s = p.toString().trim();
-      if (s.isNotEmpty) prompts.add(s);
-    }
+  final j = await _callJson(_baseSystem, user, temperature: 0.9, maxTokens: 6000);
+  final list = j['shots'];
+  final shots = <String>[
+    if (list is List)
+      for (final p in list)
+        if (p.toString().trim().isNotEmpty) p.toString().trim(),
+  ];
+  final dna = (j['dna'] ?? '').toString().trim();
+  if (shots.isEmpty || dna.isEmpty) {
+    throw AiException(t('Model nevrátil žádné prompty. Zkus to znovu.', 'The model returned no prompts. Try again.'));
   }
-  if (prompts.isEmpty) throw AiException(t('Model nevrátil žádné prompty. Zkus to znovu.', 'The model returned no prompts. Try again.'));
-  return (style: (j['style'] ?? '').toString(), prompts: prompts);
+  return (style: (j['style'] ?? '').toString(), dna: dna, shots: shots);
 }

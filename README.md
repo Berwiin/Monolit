@@ -19,10 +19,10 @@ A prompt generator for **Nano Banana (Gemini)** and **Midjourney** in the style 
 
 1. **Idea:** type or dictate what you want. The AI develops it, asks a few questions and writes the prompt.
 2. **Random:** a completely random prompt mixed from all scenes.
-3. **Presets:** 22 scenes plus Mix, every part can be picked, rerolled or locked.
+3. **Presets:** 23 scenes plus Mix, every part can be picked, rerolled or locked.
 4. **Saved:** favorites and history.
 
-**Series:** 5 to 30 prompts in one shared style, each with a different subject.
+**Series:** up to 20 prompts from one world. Pick one of 9 ready worlds, or shoot your current prompt from 20 angles. Every prompt repeats the same style description word for word, so the images belong together.
 
 ## First launch
 

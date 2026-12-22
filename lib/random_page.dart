@@ -241,10 +241,10 @@ class _RandomPageState extends State<RandomPage> {
                         onPressed: _busy
                             ? null
                             : () => Navigator.of(context).push(MaterialPageRoute(
-                                  builder: (_) => SeriesPage(from: s, target: s.target),
+                                  builder: (_) => SeriesPage(from: cloneState(s), fromPrompt: _aiPrompt, target: s.target),
                                 )),
                         icon: Icon(Icons.collections_outlined, size: 18, color: C.accent),
-                        label: Text(t('Série 20 v tomto stylu', 'Series of 20 in this style'),
+                        label: Text(t('Série 20 z tohoto promptu', 'Series of 20 from this prompt'),
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(color: C.ivory, fontSize: 13)),
                       ),
