@@ -1,0 +1,23 @@
+name: Bug / Chyba
+description: Something does not work / Něco nefunguje
+labels: [bug]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform / Platforma
+      options: [iPhone, Android, Mac, Windows]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / Verze
+      placeholder: "1.6.0"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened / Co se stalo
+      description: Never paste your API key here. / Nikdy sem nevkládej svůj API klíč.
+    validations:
+      required: true

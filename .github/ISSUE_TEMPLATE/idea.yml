@@ -1,0 +1,10 @@
+name: Idea / Nápad
+description: A new scene, world or feature / Nová scéna, svět nebo funkce
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea / Tvůj nápad
+    validations:
+      required: true
