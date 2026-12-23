@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/github/downloads/Berwiin/Monolit/total?style=flat-square&color=4C86F0&labelColor=18181C" alt="Downloads">
 </p>
 
-<p align="center"><a href="README.md">English</a> · <b>Čeština</b></p>
+<p align="center"><a href="README.md">English</a> · <b>Čeština</b> · <a href="https://ko-fi.com/martinfilip">Podpořit</a></p>
 
 <p align="center">Napiš jednu větu a dostaneš hotový prompt pro <b>Nano Banana (Gemini)</b> nebo <b>Midjourney</b>.<br>Nemožná architektura, obří tváře v horách, tiší lidé na konci světa.</p>
 
@@ -88,6 +88,12 @@ text, no watermark.
 ## Klíč k AI
 
 Náhodný, Připravené a Série fungují bez klíče. Pro plný režim Nápad klepni na ikonu vpravo nahoře v záložce **Nápad** a vlož klíč od Gemini z [aistudio.google.com/apikey](https://aistudio.google.com/apikey). Funguje i klíč od Claude. Klíč je uložený jen v tvém zařízení a posílá se jen vybrané AI službě.
+
+## Podpoř projekt
+
+<p align="center"><a href="https://ko-fi.com/martinfilip"><img src="docs/kofi.cs.svg" width="760" alt="Tenhle projekt běží na kafe. Podpoř ho na Ko-fi, ko-fi.com/martinfilip"></a></p>
+
+Pomůže i hvězdička na GitHubu nebo nahlášená chyba.
 
 ## Chyby a nápady
 

@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/github/downloads/Berwiin/Monolit/total?style=flat-square&color=4C86F0&labelColor=18181C" alt="Downloads">
 </p>
 
-<p align="center"><b>English</b> · <a href="README.cs.md">Čeština</a></p>
+<p align="center"><b>English</b> · <a href="README.cs.md">Čeština</a> · <a href="https://ko-fi.com/martinfilip">Support</a></p>
 
 <p align="center">Write one line, get a finished prompt for <b>Nano Banana (Gemini)</b> or <b>Midjourney</b>.<br>Impossible architecture, giant faces in the mountains, quiet people at the end of the world.</p>
 
@@ -88,6 +88,12 @@ text, no watermark.
 ## AI key
 
 Random, Presets and Series work without a key. For the full Idea mode, tap the icon in the top right corner of the **Idea** tab and paste a Gemini key from [aistudio.google.com/apikey](https://aistudio.google.com/apikey). A Claude key works too. The key is stored only on your device and is sent only to the AI provider you chose.
+
+## Support the project
+
+<p align="center"><a href="https://ko-fi.com/martinfilip"><img src="docs/kofi.svg" width="760" alt="This project runs on coffee. Support it on Ko-fi, ko-fi.com/martinfilip"></a></p>
+
+A star on GitHub or a bug report helps too.
 
 ## Bugs and ideas
 
