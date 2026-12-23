@@ -93,6 +93,8 @@ Random, Presets and Series work without a key. For the full Idea mode, tap the i
 
 <p align="center"><a href="https://ko-fi.com/martinfilip"><img src="docs/kofi.svg" width="760" alt="This project runs on coffee. Support it on Ko-fi, ko-fi.com/martinfilip"></a></p>
 
+<p align="center"><b><a href="https://ko-fi.com/martinfilip">☕ Open ko-fi.com/martinfilip</a></b></p>
+
 A star on GitHub or a bug report helps too.
 
 ## Bugs and ideas

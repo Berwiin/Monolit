@@ -93,6 +93,8 @@ Náhodný, Připravené a Série fungují bez klíče. Pro plný režim Nápad k
 
 <p align="center"><a href="https://ko-fi.com/martinfilip"><img src="docs/kofi.cs.svg" width="760" alt="Tenhle projekt běží na kafe. Podpoř ho na Ko-fi, ko-fi.com/martinfilip"></a></p>
 
+<p align="center"><b><a href="https://ko-fi.com/martinfilip">☕ Otevřít ko-fi.com/martinfilip</a></b></p>
+
 Pomůže i hvězdička na GitHubu nebo nahlášená chyba.
 
 ## Chyby a nápady

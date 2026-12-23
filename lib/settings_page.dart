@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'i18n.dart';
+import 'kofi.dart';
 import 'ai.dart';
 import 'main.dart';
 
@@ -205,6 +206,13 @@ class _SettingsPageState extends State<SettingsPage> {
               t('Klíč zůstává jen v tomhle telefonu a posílá se jen vybrané službě.', 'The key stays on this device and is only sent to the chosen service.'),
               style: TextStyle(color: C.muted, fontSize: 12),
             ),
+          ),
+          SectionLabel(t('Podpoř projekt', 'Support the project')),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20),
+            // Bez const, aby se karta po změně jazyka překreslila.
+            // ignore: prefer_const_constructors
+            child: KofiCard(),
           ),
         ],
       ),
