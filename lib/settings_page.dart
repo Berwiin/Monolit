@@ -214,6 +214,16 @@ class _SettingsPageState extends State<SettingsPage> {
             // ignore: prefer_const_constructors
             child: KofiCard(),
           ),
+          Center(
+            child: TextButton.icon(
+              onPressed: () => launchUrl(
+                Uri.parse('https://github.com/Berwiin/Monolit'),
+                mode: LaunchMode.externalApplication,
+              ),
+              icon: Icon(Icons.star_border, size: 18),
+              label: Text(t('Pomůže i hvězdička na GitHubu.', 'A star on GitHub helps too.')),
+            ),
+          ),
         ],
       ),
     );

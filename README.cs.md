@@ -95,7 +95,7 @@ Náhodný, Připravené a Série fungují bez klíče. Pro plný režim Nápad k
 
 <p align="center"><b><a href="https://ko-fi.com/martinfilip">☕ Otevřít ko-fi.com/martinfilip</a></b></p>
 
-Pomůže i hvězdička na GitHubu nebo nahlášená chyba.
+<p align="center">⭐ <a href="https://github.com/Berwiin/Monolit">Pomůže i hvězdička na GitHubu.</a></p>
 
 ## Chyby a nápady
 

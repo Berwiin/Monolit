@@ -95,7 +95,7 @@ Random, Presets and Series work without a key. For the full Idea mode, tap the i
 
 <p align="center"><b><a href="https://ko-fi.com/martinfilip">☕ Open ko-fi.com/martinfilip</a></b></p>
 
-A star on GitHub or a bug report helps too.
+<p align="center">⭐ <a href="https://github.com/Berwiin/Monolit">A star on GitHub helps too.</a></p>
 
 ## Bugs and ideas
 
